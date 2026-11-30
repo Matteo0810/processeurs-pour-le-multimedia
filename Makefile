@@ -1,4 +1,6 @@
 CC = gcc
+NVCC ?= nvcc
+NVCCFLAGS ?= -O2 -std=c++14
 CFLAGS = -Wall -Wextra -O2 -std=c11
 CPPFLAGS += -D_POSIX_C_SOURCE=200809L
 
@@ -19,7 +21,11 @@ all: $(TARGET)
 
 $(TARGET): $(SRC)
 	mkdir -p build
+ifeq ($(suffix $(SRC)),.cu)
+	$(NVCC) $(NVCCFLAGS) -o $(TARGET) $(SRC)
+else
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(SIMD_FLAGS) $(OPENMP_FLAGS) -o $(TARGET) $(SRC)
+endif
 
 run: $(TARGET)
 	@if [ -z "$(IMAGE)" ]; then \
