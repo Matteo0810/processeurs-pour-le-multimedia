@@ -1,0 +1,7 @@
+mkdir -p build
+nvcc -O2 -std=c++14 -o build/code_cuda implementations/cuda/code_cuda.cu
+image1.pgm CUDA total
+MontagneFoncee.pgm CUDA total
+Ordi-1970.pgm CUDA total
+stavrovouni.pgm CUDA total
+Résultats dans results/barn-e-02/benchmark_cuda

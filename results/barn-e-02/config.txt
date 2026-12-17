@@ -1,0 +1,19 @@
+2026-12-17T15:56:39+01:00
+barn-e-02
+6e78a39e2c8b81adf34b3fcee8a4922c48987438
+PRETTY_NAME="Ubuntu 22.04.5 LTS"
+6.8.0-138-generic
+Model name:                              Intel(R) Xeon(R) CPU E5-2620 v4 @ 2.10GHz
+Thread(s) per core:                      2
+Core(s) per socket:                      8
+Socket(s):                               2
+11.4.0
+Python 3.10.12
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2021 NVIDIA Corporation
+Built on Thu_Nov_18_09:45:30_PST_2021
+Cuda compilation tools, release 11.5, V11.5.119
+Build cuda_11.5.r11.5/compiler.30672275_0
+name, driver_version, memory.total [MiB]
+NVIDIA GeForce GTX 1080, 535.309.01, 8192 MiB
+NVIDIA GeForce GTX 1080, 535.309.01, 8192 MiB

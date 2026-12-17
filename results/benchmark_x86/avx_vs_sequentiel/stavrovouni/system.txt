@@ -1,0 +1,14 @@
+OS : Linux 7.0.0-43-generic
+Version OS : #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2
+Architecture : x86_64
+Processeur : Intel(R) Core(TM) i3-10100 CPU @ 3.60GHz
+Cœurs : 8
+RAM : 15Gi
+Compilateur : gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Python : 3.12.3
+Images : stavrovouni.pgm
+Itérations par image : 30
+Implémentations : code_avx_char, code_avx_int, code_avx_short, code_sequentiel
+Nombre d'implémentations : 4
+Nombre total d'exécutions : 120
+Options de compilation : -Wall -Wextra -O2 -std=c11
