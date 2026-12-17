@@ -141,22 +141,25 @@ source .venv/bin/activate
 python3 -m pip install -r requirements.txt
 ```
 
-Sur une machine x86 avec AVX, le script compare les trois variantes AVX
-au séquentiel, puis à OpenMP pour chaque nombre de threads demandé.
-Sur Mac, il mesure uniquement OpenMP avec GCC 12.
+Vérifiez que les quatre images originales sont dans `img/`.
+Sur la VM x86 avec AVX 256 bits, puis sur le GPU avec nvcc, et enfin sur Mac avec GCC 12, utilisez respectivement les commandes suivantes.
 
 ```bash
-bash bench.sh x86 2 4 8
-bash bench.sh mac 2 4 8
+bash bench.sh x86 1 2 4
+bash bench.sh cuda
+bash bench.sh mac 1 2 4
 ```
 
-Les nombres après `x86` ou `mac` sont les tailles d’équipe OpenMP testées
-séparément. Le script mesure les quatre images d’origine et effectue
-30 répétitions par image et par version. Pour un essai rapide à 4 threads,
-lancez par exemple `ITERATIONS=2 bash bench.sh mac 4`.
+Chaque série effectue 30 mesures par image et configuration. Pour un seul passage,
+préfixez la commande par `ITERATIONS=1`. Les nombres indiquent les effectifs OpenMP.
+Gardez les mêmes effectifs sur les deux machines, dans la limite des processeurs disponibles.
 
-Pour le compte rendu, conservez les résultats dans `results/benchmark_x86`
-et `results/benchmark_mac`.
+Dans `results/benchmark_x86`, `results/benchmark_cuda` ou `results/benchmark_mac`,
+chaque lancement remplace les mesures brutes (`results.csv`), les médianes (`summary.csv`)
+et le graphique (`comparaison.png`). Le graphique `avx.png` isole short, int et char sur x86.
+L’accélération CPU est le temps médian séquentiel local divisé par celui de la variante.
+Pour comparer CUDA au CPU, utilisez le temps total incluant la recherche des extrema sur CPU
+et les transferts aller-retour. Le kernel seul mesure uniquement l’étalement.
 
 Deux scripts permettent de mesurer les performances des implémentations.
 

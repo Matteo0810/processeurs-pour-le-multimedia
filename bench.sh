@@ -2,17 +2,23 @@
 set -euo pipefail
 
 usage() {
-    echo "Usage : bash bench.sh {x86|mac} THREADS [THREADS ...]" >&2
+    echo "Usage : bash bench.sh {x86|mac} THREADS [THREADS ...] ou bash bench.sh cuda" >&2
     echo "Exemple : ITERATIONS=2 bash bench.sh mac 2 4" >&2
     exit 2
 }
 
-(( $# >= 2 )) || usage
+(( $# >= 1 )) || usage
 machine=$1
 shift
 
+[[ "$machine" == cuda || $# -gt 0 ]] || usage
 case "$machine" in
+    cuda) (( $# == 0 )) || usage ;;
     x86)
+        if [[ -r /proc/cpuinfo ]] && ! grep -qw avx /proc/cpuinfo; then
+            echo "AVX indisponible dans la VM." >&2
+            exit 2
+        fi
         [[ "$(uname -m)" == x86_64 ]] || { echo "La série AVX requiert une machine x86-64." >&2; exit 2; }
         ;;
     mac)
@@ -45,18 +51,17 @@ done
 
 results="results/benchmark_$machine"
 mkdir -p "$results"
-scratch=$(mktemp -d /tmp/pgm-bench.XXXXXX)
-trap 'rm -rf -- "$scratch"' EXIT
-for image in "${images[@]}"; do
-    cp -- "img/$image" "$scratch/$image"
-done
-
 if [[ "$machine" == mac ]]; then
     sdk=$(xcrun --sdk macosx --show-sdk-path)
-    make -B CC=gcc-12 \
+    for implementation in code_sequentiel code_openmp; do
+        make -B CC=gcc-12 \
         CPPFLAGS="-D_POSIX_C_SOURCE=200809L -isysroot $sdk -isystem $sdk/usr/include" \
-        SRC=implementations/code_openmp.c
+            SRC="implementations/$implementation.c"
+    done
     compiler=gcc-12
+elif [[ "$machine" == cuda ]]; then
+    make -B SRC=implementations/cuda/code_cuda.cu
+    compiler=nvcc
 else
     avx=(code_avx_int code_avx_short code_avx_char)
     for implementation in code_sequentiel "${avx[@]}" code_openmp; do
@@ -77,28 +82,6 @@ fi
     fi
 } > "$results/machine.txt"
 
-benchmark() {
-    local output=$1
-    shift
-    "$python" scripts/global_benchmarking.py "$scratch/$image" -n "$iterations" \
-        -c "$@" -o "$results/$output"
-}
-
-for image in "${images[@]}"; do
-    name=${image%.pgm}
-
-    if [[ "$machine" == x86 ]]; then
-        benchmark "avx_vs_sequentiel/$name" "${avx[@]}" code_sequentiel
-    fi
-
-    for threads in "$@"; do
-        export OMP_DYNAMIC=FALSE OMP_NUM_THREADS="$threads"
-        if [[ "$machine" == mac ]]; then
-            benchmark "openmp/$name/${threads}_threads" code_openmp
-        else
-            benchmark "avx_vs_openmp/$name/${threads}_threads" "${avx[@]}" code_openmp
-        fi
-    done
-done
-
+export OMP_DYNAMIC=FALSE
+"$python" scripts/suite.py "$machine" "$iterations" "$results" "${images[@]}" --threads "$@"
 printf 'Résultats dans %s\n' "$results"
