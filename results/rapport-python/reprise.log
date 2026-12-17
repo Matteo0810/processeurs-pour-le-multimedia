@@ -1,0 +1,172 @@
++ for n in 1 2 4 8 16 32
++ OMP_NUM_THREADS=1
++ python scripts/global_benchmarking.py /tmp/tmp.KvG0FMTtKW/image1.pgm /tmp/tmp.KvG0FMTtKW/MontagneFoncee.pgm /tmp/tmp.KvG0FMTtKW/Ordi-1970.pgm /tmp/tmp.KvG0FMTtKW/stavrovouni.pgm -n 30 -c code_openmp -o results/rapport-python/omp1
+make : on entre dans le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+make: rien à faire pour « all ».
+make : on quitte le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+
+=== code_openmp ===
+
+Image : image1.pgm
+Exécution 1/120Exécution 2/120Exécution 3/120Exécution 4/120Exécution 5/120Exécution 6/120Exécution 7/120Exécution 8/120Exécution 9/120Exécution 10/120Exécution 11/120Exécution 12/120Exécution 13/120Exécution 14/120Exécution 15/120Exécution 16/120Exécution 17/120Exécution 18/120Exécution 19/120Exécution 20/120Exécution 21/120Exécution 22/120Exécution 23/120Exécution 24/120Exécution 25/120Exécution 26/120Exécution 27/120Exécution 28/120Exécution 29/120Exécution 30/120
+
+Image : MontagneFoncee.pgm
+Exécution 31/120Exécution 32/120Exécution 33/120Exécution 34/120Exécution 35/120Exécution 36/120Exécution 37/120Exécution 38/120Exécution 39/120Exécution 40/120Exécution 41/120Exécution 42/120Exécution 43/120Exécution 44/120Exécution 45/120Exécution 46/120Exécution 47/120Exécution 48/120Exécution 49/120Exécution 50/120Exécution 51/120Exécution 52/120Exécution 53/120Exécution 54/120Exécution 55/120Exécution 56/120Exécution 57/120Exécution 58/120Exécution 59/120Exécution 60/120
+
+Image : Ordi-1970.pgm
+Exécution 61/120Exécution 62/120Exécution 63/120Exécution 64/120Exécution 65/120Exécution 66/120Exécution 67/120Exécution 68/120Exécution 69/120Exécution 70/120Exécution 71/120Exécution 72/120Exécution 73/120Exécution 74/120Exécution 75/120Exécution 76/120Exécution 77/120Exécution 78/120Exécution 79/120Exécution 80/120Exécution 81/120Exécution 82/120Exécution 83/120Exécution 84/120Exécution 85/120Exécution 86/120Exécution 87/120Exécution 88/120Exécution 89/120Exécution 90/120
+
+Image : stavrovouni.pgm
+Exécution 91/120Exécution 92/120Exécution 93/120Exécution 94/120Exécution 95/120Exécution 96/120Exécution 97/120Exécution 98/120Exécution 99/120Exécution 100/120Exécution 101/120Exécution 102/120Exécution 103/120Exécution 104/120Exécution 105/120Exécution 106/120Exécution 107/120Exécution 108/120Exécution 109/120Exécution 110/120Exécution 111/120Exécution 112/120Exécution 113/120Exécution 114/120Exécution 115/120Exécution 116/120Exécution 117/120Exécution 118/120Exécution 119/120Exécution 120/120
+
+=== Benchmark terminé ===
+Implémentations testées : 1
+Images utilisées : 4
+Nombre total d'exécutions : 120
+code_openmp : 8.037859 ms en moyenne
+Résultats enregistrés dans : /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia/results/rapport-python/omp1
++ for n in 1 2 4 8 16 32
++ OMP_NUM_THREADS=2
++ python scripts/global_benchmarking.py /tmp/tmp.KvG0FMTtKW/image1.pgm /tmp/tmp.KvG0FMTtKW/MontagneFoncee.pgm /tmp/tmp.KvG0FMTtKW/Ordi-1970.pgm /tmp/tmp.KvG0FMTtKW/stavrovouni.pgm -n 30 -c code_openmp -o results/rapport-python/omp2
+make : on entre dans le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+make: rien à faire pour « all ».
+make : on quitte le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+
+=== code_openmp ===
+
+Image : image1.pgm
+Exécution 1/120Exécution 2/120Exécution 3/120Exécution 4/120Exécution 5/120Exécution 6/120Exécution 7/120Exécution 8/120Exécution 9/120Exécution 10/120Exécution 11/120Exécution 12/120Exécution 13/120Exécution 14/120Exécution 15/120Exécution 16/120Exécution 17/120Exécution 18/120Exécution 19/120Exécution 20/120Exécution 21/120Exécution 22/120Exécution 23/120Exécution 24/120Exécution 25/120Exécution 26/120Exécution 27/120Exécution 28/120Exécution 29/120Exécution 30/120
+
+Image : MontagneFoncee.pgm
+Exécution 31/120Exécution 32/120Exécution 33/120Exécution 34/120Exécution 35/120Exécution 36/120Exécution 37/120Exécution 38/120Exécution 39/120Exécution 40/120Exécution 41/120Exécution 42/120Exécution 43/120Exécution 44/120Exécution 45/120Exécution 46/120Exécution 47/120Exécution 48/120Exécution 49/120Exécution 50/120Exécution 51/120Exécution 52/120Exécution 53/120Exécution 54/120Exécution 55/120Exécution 56/120Exécution 57/120Exécution 58/120Exécution 59/120Exécution 60/120
+
+Image : Ordi-1970.pgm
+Exécution 61/120Exécution 62/120Exécution 63/120Exécution 64/120Exécution 65/120Exécution 66/120Exécution 67/120Exécution 68/120Exécution 69/120Exécution 70/120Exécution 71/120Exécution 72/120Exécution 73/120Exécution 74/120Exécution 75/120Exécution 76/120Exécution 77/120Exécution 78/120Exécution 79/120Exécution 80/120Exécution 81/120Exécution 82/120Exécution 83/120Exécution 84/120Exécution 85/120Exécution 86/120Exécution 87/120Exécution 88/120Exécution 89/120Exécution 90/120
+
+Image : stavrovouni.pgm
+Exécution 91/120Exécution 92/120Exécution 93/120Exécution 94/120Exécution 95/120Exécution 96/120Exécution 97/120Exécution 98/120Exécution 99/120Exécution 100/120Exécution 101/120Exécution 102/120Exécution 103/120Exécution 104/120Exécution 105/120Exécution 106/120Exécution 107/120Exécution 108/120Exécution 109/120Exécution 110/120Exécution 111/120Exécution 112/120Exécution 113/120Exécution 114/120Exécution 115/120Exécution 116/120Exécution 117/120Exécution 118/120Exécution 119/120Exécution 120/120
+
+=== Benchmark terminé ===
+Implémentations testées : 1
+Images utilisées : 4
+Nombre total d'exécutions : 120
+code_openmp : 6.353429 ms en moyenne
+Résultats enregistrés dans : /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia/results/rapport-python/omp2
++ for n in 1 2 4 8 16 32
++ OMP_NUM_THREADS=4
++ python scripts/global_benchmarking.py /tmp/tmp.KvG0FMTtKW/image1.pgm /tmp/tmp.KvG0FMTtKW/MontagneFoncee.pgm /tmp/tmp.KvG0FMTtKW/Ordi-1970.pgm /tmp/tmp.KvG0FMTtKW/stavrovouni.pgm -n 30 -c code_openmp -o results/rapport-python/omp4
+make : on entre dans le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+make: rien à faire pour « all ».
+make : on quitte le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+
+=== code_openmp ===
+
+Image : image1.pgm
+Exécution 1/120Exécution 2/120Exécution 3/120Exécution 4/120Exécution 5/120Exécution 6/120Exécution 7/120Exécution 8/120Exécution 9/120Exécution 10/120Exécution 11/120Exécution 12/120Exécution 13/120Exécution 14/120Exécution 15/120Exécution 16/120Exécution 17/120Exécution 18/120Exécution 19/120Exécution 20/120Exécution 21/120Exécution 22/120Exécution 23/120Exécution 24/120Exécution 25/120Exécution 26/120Exécution 27/120Exécution 28/120Exécution 29/120Exécution 30/120
+
+Image : MontagneFoncee.pgm
+Exécution 31/120Exécution 32/120Exécution 33/120Exécution 34/120Exécution 35/120Exécution 36/120Exécution 37/120Exécution 38/120Exécution 39/120Exécution 40/120Exécution 41/120Exécution 42/120Exécution 43/120Exécution 44/120Exécution 45/120Exécution 46/120Exécution 47/120Exécution 48/120Exécution 49/120Exécution 50/120Exécution 51/120Exécution 52/120Exécution 53/120Exécution 54/120Exécution 55/120Exécution 56/120Exécution 57/120Exécution 58/120Exécution 59/120Exécution 60/120
+
+Image : Ordi-1970.pgm
+Exécution 61/120Exécution 62/120Exécution 63/120Exécution 64/120Exécution 65/120Exécution 66/120Exécution 67/120Exécution 68/120Exécution 69/120Exécution 70/120Exécution 71/120Exécution 72/120Exécution 73/120Exécution 74/120Exécution 75/120Exécution 76/120Exécution 77/120Exécution 78/120Exécution 79/120Exécution 80/120Exécution 81/120Exécution 82/120Exécution 83/120Exécution 84/120Exécution 85/120Exécution 86/120Exécution 87/120Exécution 88/120Exécution 89/120Exécution 90/120
+
+Image : stavrovouni.pgm
+Exécution 91/120Exécution 92/120Exécution 93/120Exécution 94/120Exécution 95/120Exécution 96/120Exécution 97/120Exécution 98/120Exécution 99/120Exécution 100/120Exécution 101/120Exécution 102/120Exécution 103/120Exécution 104/120Exécution 105/120Exécution 106/120Exécution 107/120Exécution 108/120Exécution 109/120Exécution 110/120Exécution 111/120Exécution 112/120Exécution 113/120Exécution 114/120Exécution 115/120Exécution 116/120Exécution 117/120Exécution 118/120Exécution 119/120Exécution 120/120
+
+=== Benchmark terminé ===
+Implémentations testées : 1
+Images utilisées : 4
+Nombre total d'exécutions : 120
+code_openmp : 3.763440 ms en moyenne
+Résultats enregistrés dans : /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia/results/rapport-python/omp4
++ for n in 1 2 4 8 16 32
++ OMP_NUM_THREADS=8
++ python scripts/global_benchmarking.py /tmp/tmp.KvG0FMTtKW/image1.pgm /tmp/tmp.KvG0FMTtKW/MontagneFoncee.pgm /tmp/tmp.KvG0FMTtKW/Ordi-1970.pgm /tmp/tmp.KvG0FMTtKW/stavrovouni.pgm -n 30 -c code_openmp -o results/rapport-python/omp8
+make : on entre dans le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+make: rien à faire pour « all ».
+make : on quitte le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+
+=== code_openmp ===
+
+Image : image1.pgm
+Exécution 1/120Exécution 2/120Exécution 3/120Exécution 4/120Exécution 5/120Exécution 6/120Exécution 7/120Exécution 8/120Exécution 9/120Exécution 10/120Exécution 11/120Exécution 12/120Exécution 13/120Exécution 14/120Exécution 15/120Exécution 16/120Exécution 17/120Exécution 18/120Exécution 19/120Exécution 20/120Exécution 21/120Exécution 22/120Exécution 23/120Exécution 24/120Exécution 25/120Exécution 26/120Exécution 27/120Exécution 28/120Exécution 29/120Exécution 30/120
+
+Image : MontagneFoncee.pgm
+Exécution 31/120Exécution 32/120Exécution 33/120Exécution 34/120Exécution 35/120Exécution 36/120Exécution 37/120Exécution 38/120Exécution 39/120Exécution 40/120Exécution 41/120Exécution 42/120Exécution 43/120Exécution 44/120Exécution 45/120Exécution 46/120Exécution 47/120Exécution 48/120Exécution 49/120Exécution 50/120Exécution 51/120Exécution 52/120Exécution 53/120Exécution 54/120Exécution 55/120Exécution 56/120Exécution 57/120Exécution 58/120Exécution 59/120Exécution 60/120
+
+Image : Ordi-1970.pgm
+Exécution 61/120Exécution 62/120Exécution 63/120Exécution 64/120Exécution 65/120Exécution 66/120Exécution 67/120Exécution 68/120Exécution 69/120Exécution 70/120Exécution 71/120Exécution 72/120Exécution 73/120Exécution 74/120Exécution 75/120Exécution 76/120Exécution 77/120Exécution 78/120Exécution 79/120Exécution 80/120Exécution 81/120Exécution 82/120Exécution 83/120Exécution 84/120Exécution 85/120Exécution 86/120Exécution 87/120Exécution 88/120Exécution 89/120Exécution 90/120
+
+Image : stavrovouni.pgm
+Exécution 91/120Exécution 92/120Exécution 93/120Exécution 94/120Exécution 95/120Exécution 96/120Exécution 97/120Exécution 98/120Exécution 99/120Exécution 100/120Exécution 101/120Exécution 102/120Exécution 103/120Exécution 104/120Exécution 105/120Exécution 106/120Exécution 107/120Exécution 108/120Exécution 109/120Exécution 110/120Exécution 111/120Exécution 112/120Exécution 113/120Exécution 114/120Exécution 115/120Exécution 116/120Exécution 117/120Exécution 118/120Exécution 119/120Exécution 120/120
+
+=== Benchmark terminé ===
+Implémentations testées : 1
+Images utilisées : 4
+Nombre total d'exécutions : 120
+code_openmp : 2.379652 ms en moyenne
+Résultats enregistrés dans : /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia/results/rapport-python/omp8
++ for n in 1 2 4 8 16 32
++ OMP_NUM_THREADS=16
++ python scripts/global_benchmarking.py /tmp/tmp.KvG0FMTtKW/image1.pgm /tmp/tmp.KvG0FMTtKW/MontagneFoncee.pgm /tmp/tmp.KvG0FMTtKW/Ordi-1970.pgm /tmp/tmp.KvG0FMTtKW/stavrovouni.pgm -n 30 -c code_openmp -o results/rapport-python/omp16
+make : on entre dans le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+make: rien à faire pour « all ».
+make : on quitte le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+
+=== code_openmp ===
+
+Image : image1.pgm
+Exécution 1/120Exécution 2/120Exécution 3/120Exécution 4/120Exécution 5/120Exécution 6/120Exécution 7/120Exécution 8/120Exécution 9/120Exécution 10/120Exécution 11/120Exécution 12/120Exécution 13/120Exécution 14/120Exécution 15/120Exécution 16/120Exécution 17/120Exécution 18/120Exécution 19/120Exécution 20/120Exécution 21/120Exécution 22/120Exécution 23/120Exécution 24/120Exécution 25/120Exécution 26/120Exécution 27/120Exécution 28/120Exécution 29/120Exécution 30/120
+
+Image : MontagneFoncee.pgm
+Exécution 31/120Exécution 32/120Exécution 33/120Exécution 34/120Exécution 35/120Exécution 36/120Exécution 37/120Exécution 38/120Exécution 39/120Exécution 40/120Exécution 41/120Exécution 42/120Exécution 43/120Exécution 44/120Exécution 45/120Exécution 46/120Exécution 47/120Exécution 48/120Exécution 49/120Exécution 50/120Exécution 51/120Exécution 52/120Exécution 53/120Exécution 54/120Exécution 55/120Exécution 56/120Exécution 57/120Exécution 58/120Exécution 59/120Exécution 60/120
+
+Image : Ordi-1970.pgm
+Exécution 61/120Exécution 62/120Exécution 63/120Exécution 64/120Exécution 65/120Exécution 66/120Exécution 67/120Exécution 68/120Exécution 69/120Exécution 70/120Exécution 71/120Exécution 72/120Exécution 73/120Exécution 74/120Exécution 75/120Exécution 76/120Exécution 77/120Exécution 78/120Exécution 79/120Exécution 80/120Exécution 81/120Exécution 82/120Exécution 83/120Exécution 84/120Exécution 85/120Exécution 86/120Exécution 87/120Exécution 88/120Exécution 89/120Exécution 90/120
+
+Image : stavrovouni.pgm
+Exécution 91/120Exécution 92/120Exécution 93/120Exécution 94/120Exécution 95/120Exécution 96/120Exécution 97/120Exécution 98/120Exécution 99/120Exécution 100/120Exécution 101/120Exécution 102/120Exécution 103/120Exécution 104/120Exécution 105/120Exécution 106/120Exécution 107/120Exécution 108/120Exécution 109/120Exécution 110/120Exécution 111/120Exécution 112/120Exécution 113/120Exécution 114/120Exécution 115/120Exécution 116/120Exécution 117/120Exécution 118/120Exécution 119/120Exécution 120/120
+
+=== Benchmark terminé ===
+Implémentations testées : 1
+Images utilisées : 4
+Nombre total d'exécutions : 120
+code_openmp : 2.146558 ms en moyenne
+Résultats enregistrés dans : /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia/results/rapport-python/omp16
++ for n in 1 2 4 8 16 32
++ OMP_NUM_THREADS=32
++ python scripts/global_benchmarking.py /tmp/tmp.KvG0FMTtKW/image1.pgm /tmp/tmp.KvG0FMTtKW/MontagneFoncee.pgm /tmp/tmp.KvG0FMTtKW/Ordi-1970.pgm /tmp/tmp.KvG0FMTtKW/stavrovouni.pgm -n 30 -c code_openmp -o results/rapport-python/omp32
+make : on entre dans le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+make: rien à faire pour « all ».
+make : on quitte le répertoire « /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia »
+
+=== code_openmp ===
+
+Image : image1.pgm
+Exécution 1/120Exécution 2/120Exécution 3/120Exécution 4/120Exécution 5/120Exécution 6/120Exécution 7/120Exécution 8/120Exécution 9/120Exécution 10/120Exécution 11/120Exécution 12/120Exécution 13/120Exécution 14/120Exécution 15/120Exécution 16/120Exécution 17/120Exécution 18/120Exécution 19/120Exécution 20/120Exécution 21/120Exécution 22/120Exécution 23/120Exécution 24/120Exécution 25/120Exécution 26/120Exécution 27/120Exécution 28/120Exécution 29/120Exécution 30/120
+
+Image : MontagneFoncee.pgm
+Exécution 31/120Exécution 32/120Exécution 33/120Exécution 34/120Exécution 35/120Exécution 36/120Exécution 37/120Exécution 38/120Exécution 39/120Exécution 40/120Exécution 41/120Exécution 42/120Exécution 43/120Exécution 44/120Exécution 45/120Exécution 46/120Exécution 47/120Exécution 48/120Exécution 49/120Exécution 50/120Exécution 51/120Exécution 52/120Exécution 53/120Exécution 54/120Exécution 55/120Exécution 56/120Exécution 57/120Exécution 58/120Exécution 59/120Exécution 60/120
+
+Image : Ordi-1970.pgm
+Exécution 61/120Exécution 62/120Exécution 63/120Exécution 64/120Exécution 65/120Exécution 66/120Exécution 67/120Exécution 68/120Exécution 69/120Exécution 70/120Exécution 71/120Exécution 72/120Exécution 73/120Exécution 74/120Exécution 75/120Exécution 76/120Exécution 77/120Exécution 78/120Exécution 79/120Exécution 80/120Exécution 81/120Exécution 82/120Exécution 83/120Exécution 84/120Exécution 85/120Exécution 86/120Exécution 87/120Exécution 88/120Exécution 89/120Exécution 90/120
+
+Image : stavrovouni.pgm
+Exécution 91/120Exécution 92/120Exécution 93/120Exécution 94/120Exécution 95/120Exécution 96/120Exécution 97/120Exécution 98/120Exécution 99/120Exécution 100/120Exécution 101/120Exécution 102/120Exécution 103/120Exécution 104/120Exécution 105/120Exécution 106/120Exécution 107/120Exécution 108/120Exécution 109/120Exécution 110/120Exécution 111/120Exécution 112/120Exécution 113/120Exécution 114/120Exécution 115/120Exécution 116/120Exécution 117/120Exécution 118/120Exécution 119/120Exécution 120/120
+
+=== Benchmark terminé ===
+Implémentations testées : 1
+Images utilisées : 4
+Nombre total d'exécutions : 120
+code_openmp : 9.043101 ms en moyenne
+Résultats enregistrés dans : /users/elo/mgaillar/Documents/processeurs-pour-le-multimedia/results/rapport-python/omp32
++ export CUDA_VISIBLE_DEVICES=0
++ CUDA_VISIBLE_DEVICES=0
++ python scripts/suite.py cuda 30 results/rapport-python image1.pgm MontagneFoncee.pgm Ordi-1970.pgm stavrovouni.pgm --threads
+image1.pgm CUDA total
+MontagneFoncee.pgm CUDA total
+Ordi-1970.pgm CUDA total
+stavrovouni.pgm CUDA total
++ python scripts/benchmark.py /tmp/tmp.KvG0FMTtKW/image1.pgm -e build/code_cuda -n 30 -o results/rapport-python/controle_cuda
++ echo FIN
+FIN
