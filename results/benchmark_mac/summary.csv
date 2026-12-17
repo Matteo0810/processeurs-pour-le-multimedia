@@ -1,0 +1,13 @@
+image,implementation,median_ms,speedup_vs_seq
+image1.pgm,Séquentiel,0.041,1.0
+image1.pgm,OpenMP ×1,0.11299999999999999,0.3628318584070797
+image1.pgm,OpenMP ×4,0.12300000000000001,0.3333333333333333
+MontagneFoncee.pgm,Séquentiel,0.24600000000000002,1.0
+MontagneFoncee.pgm,OpenMP ×1,0.259,0.9498069498069499
+MontagneFoncee.pgm,OpenMP ×4,0.187,1.3155080213903745
+Ordi-1970.pgm,Séquentiel,1.383,1.0
+Ordi-1970.pgm,OpenMP ×1,1.405,0.9843416370106761
+Ordi-1970.pgm,OpenMP ×4,0.512,2.701171875
+stavrovouni.pgm,Séquentiel,13.338,1.0
+stavrovouni.pgm,OpenMP ×1,14.413,0.9254145563033372
+stavrovouni.pgm,OpenMP ×4,3.787,3.5220491153947715

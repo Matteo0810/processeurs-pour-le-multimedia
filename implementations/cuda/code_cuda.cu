@@ -45,29 +45,54 @@ __global__ void etalement_gpu(std::uint8_t *pixels, std::size_t taille,
         pixels[i] = static_cast<std::uint8_t>((pixels[i] - minimum) * facteur);
 }
 
-static float traiter_gpu(std::vector<std::uint8_t> &pixels, int minimum, float facteur) {
+static void appliquer_gpu(const std::vector<std::uint8_t> &pixels,
+                          std::vector<std::uint8_t> &resultat, std::uint8_t *device,
+                          cudaEvent_t debut, cudaEvent_t fin, float &temps_ms) {
+    const auto extrema = std::minmax_element(pixels.begin(), pixels.end());
+    const int minimum = *extrema.first;
+    const int maximum = *extrema.second;
+    const float facteur = maximum == minimum ? 0.0f : float(MAX_PIXEL) / (maximum - minimum);
+    const std::size_t octets = pixels.size() * sizeof(pixels[0]);
+    const auto blocs = static_cast<unsigned int>((pixels.size() - 1) / THREADS_PAR_BLOC + 1);
+
+    verifier_cuda(cudaMemcpy(device, pixels.data(), octets, cudaMemcpyHostToDevice),
+                  "Copie CPU vers GPU");
+    verifier_cuda(cudaEventRecord(debut), "Début du chronométrage GPU");
+    etalement_gpu<<<blocs, THREADS_PAR_BLOC>>>(device, pixels.size(), minimum, facteur);
+    verifier_cuda(cudaGetLastError(), "Lancement du kernel");
+    verifier_cuda(cudaEventRecord(fin), "Fin du chronométrage GPU");
+    verifier_cuda(cudaEventSynchronize(fin), "Synchronisation du kernel");
+    verifier_cuda(cudaEventElapsedTime(&temps_ms, debut, fin), "Mesure du temps GPU");
+    verifier_cuda(cudaMemcpy(resultat.data(), device, octets, cudaMemcpyDeviceToHost),
+                  "Copie GPU vers CPU");
+}
+
+struct Mesures {
+    double traitement_s;
+    double kernel_ms;
+};
+
+static Mesures traiter_gpu(const std::vector<std::uint8_t> &pixels,
+                           std::vector<std::uint8_t> &resultat, int iterations) {
     std::uint8_t *device = nullptr;
     cudaEvent_t debut = nullptr;
     cudaEvent_t fin = nullptr;
-    const std::size_t octets = pixels.size() * sizeof(pixels[0]);
-    float temps_ms;
+    Mesures total{};
 
     try {
-        verifier_cuda(cudaMalloc(&device, octets), "cudaMalloc");
-        verifier_cuda(cudaMemcpy(device, pixels.data(), octets, cudaMemcpyHostToDevice),
-                      "Copie CPU vers GPU");
+        verifier_cuda(cudaMalloc(&device, pixels.size() * sizeof(pixels[0])), "cudaMalloc");
         verifier_cuda(cudaEventCreate(&debut), "Création de l'événement de début");
         verifier_cuda(cudaEventCreate(&fin), "Création de l'événement de fin");
 
-        const auto blocs = static_cast<unsigned int>((pixels.size() - 1) / THREADS_PAR_BLOC + 1);
-        verifier_cuda(cudaEventRecord(debut), "Début du chronométrage GPU");
-        etalement_gpu<<<blocs, THREADS_PAR_BLOC>>>(device, pixels.size(), minimum, facteur);
-        verifier_cuda(cudaGetLastError(), "Lancement du kernel");
-        verifier_cuda(cudaEventRecord(fin), "Fin du chronométrage GPU");
-        verifier_cuda(cudaEventSynchronize(fin), "Synchronisation du kernel");
-        verifier_cuda(cudaEventElapsedTime(&temps_ms, debut, fin), "Mesure du temps GPU");
-        verifier_cuda(cudaMemcpy(pixels.data(), device, octets, cudaMemcpyDeviceToHost),
-                      "Copie GPU vers CPU");
+        float kernel_ms;
+        appliquer_gpu(pixels, resultat, device, debut, fin, kernel_ms);
+        for (int i = 0; i < iterations; ++i) {
+            const auto start = std::chrono::steady_clock::now();
+            appliquer_gpu(pixels, resultat, device, debut, fin, kernel_ms);
+            const std::chrono::duration<double> duree = std::chrono::steady_clock::now() - start;
+            total.traitement_s += duree.count();
+            total.kernel_ms += kernel_ms;
+        }
     } catch (...) {
         if (fin)
             cudaEventDestroy(fin);
@@ -81,16 +106,24 @@ static float traiter_gpu(std::vector<std::uint8_t> &pixels, int minimum, float f
     cudaEventDestroy(fin);
     cudaEventDestroy(debut);
     cudaFree(device);
-    return temps_ms;
+    return {total.traitement_s / iterations, total.kernel_ms / iterations};
 }
 
 int main(int argc, char **argv) {
-    if (argc != 2) {
-        std::cerr << "Usage : " << argv[0] << " image.pgm\n";
+    if (argc < 2 || argc > 4) {
+        std::cerr << "Usage : " << argv[0] << " image.pgm [sortie.pgm [iterations]]\n";
         return 1;
     }
 
     try {
+        int iterations = 1;
+        if (argc == 4) {
+            std::size_t fin;
+            iterations = std::stoi(argv[3], &fin);
+            if (argv[3][fin] != '\0' || iterations < 1)
+                throw std::runtime_error("Le nombre d’itérations doit être un entier positif");
+        }
+
         std::ifstream source(argv[1]);
         if (!source)
             throw std::runtime_error("Impossible d'ouvrir l'image source");
@@ -111,29 +144,24 @@ int main(int argc, char **argv) {
             pixel = static_cast<std::uint8_t>(valeur);
         }
 
-        const auto debut = std::chrono::steady_clock::now();
-        const auto extrema = std::minmax_element(pixels.begin(), pixels.end());
-        const int minimum = *extrema.first;
-        const int maximum = *extrema.second;
-        const float facteur = maximum == minimum ? 0.0f : float(MAX_PIXEL) / (maximum - minimum);
-        const float temps_gpu_ms = traiter_gpu(pixels, minimum, facteur);
-        const std::chrono::duration<double> temps = std::chrono::steady_clock::now() - debut;
+        std::vector<std::uint8_t> resultat(pixels.size());
+        const Mesures mesures = traiter_gpu(pixels, resultat, iterations);
 
-        const std::string destination = std::string(argv[1]) + "_new.pgm";
+        const std::string destination = argc >= 3 ? argv[2] : std::string(argv[1]) + "_new.pgm";
         std::ofstream sortie(destination);
         if (!sortie)
             throw std::runtime_error("Impossible d'ouvrir l'image de destination");
         sortie << "P2\n" << largeur << ' ' << hauteur << '\n' << MAX_PIXEL << '\n';
-        for (std::size_t i = 0; i < pixels.size(); ++i)
-            sortie << int(pixels[i]) << ((i + 1) % 15 == 0 ? '\n' : ' ');
+        for (std::size_t i = 0; i < resultat.size(); ++i)
+            sortie << int(resultat[i]) << ((i + 1) % 15 == 0 ? '\n' : ' ');
         sortie << '\n';
         sortie.close();
         if (!sortie)
             throw std::runtime_error("Erreur d'écriture de l'image de destination");
 
         std::cout << std::fixed << std::setprecision(9)
-                  << "Temps de calcul " << temps.count() << " s\n"
-                  << "Temps du kernel GPU " << temps_gpu_ms << " ms\n"
+                  << "Temps de calcul " << mesures.traitement_s << " s\n"
+                  << "Temps du kernel GPU " << mesures.kernel_ms << " ms\n"
                   << "Image générée : " << destination << '\n';
     } catch (const std::exception &erreur) {
         std::cerr << erreur.what() << '\n';
