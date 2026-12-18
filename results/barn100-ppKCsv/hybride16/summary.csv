@@ -1,0 +1,2 @@
+implementation,executions,mean_time_ms
+code_avx_openmp,400,1.177877
