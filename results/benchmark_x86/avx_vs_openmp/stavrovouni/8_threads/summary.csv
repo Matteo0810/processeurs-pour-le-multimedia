@@ -1,0 +1,5 @@
+implementation,executions,mean_time_ms
+code_avx_char,30,3.822508
+code_avx_int,30,10.699330
+code_avx_short,30,5.804154
+code_openmp,30,6.428730

@@ -1,0 +1,9 @@
+image,implementation,median_ms,speedup_vs_seq
+image1.pgm,CUDA total,0.14008500000000002,
+image1.pgm,Kernel seul,0.003072,
+MontagneFoncee.pgm,CUDA total,0.7441545,
+MontagneFoncee.pgm,Kernel seul,0.012608000000000001,
+Ordi-1970.pgm,CUDA total,2.950711,
+Ordi-1970.pgm,Kernel seul,0.0247679995,
+stavrovouni.pgm,CUDA total,14.302869999999999,
+stavrovouni.pgm,Kernel seul,0.231408,

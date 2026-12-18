@@ -25,7 +25,7 @@ avx = {f"AVX {kind}": (f"avx_{kind}", None) for kind in ("short", "int", "char")
 programs = {"Séquentiel": ("sequentiel", None)}
 if args.machine == "x86":
     programs.update(avx)
-for n in args.threads:
+for n in (args.threads or []):
     programs[f"OpenMP ×{n}"] = ("openmp", n)
 if args.machine == "cuda":
     programs = {"CUDA total": ("cuda", None)}

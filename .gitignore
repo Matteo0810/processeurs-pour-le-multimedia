@@ -3,6 +3,9 @@ compte_rendu/build
 build/
 img/
 .venv/
+<<<<<<< HEAD
 __pycache__/
 results/demo/
 results/campagne100/
+=======
+>>>>>>> 20dead01bf9c87c0a74147db7ea9ddecbbd63296

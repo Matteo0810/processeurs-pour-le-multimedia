@@ -1,0 +1,79 @@
+mkdir -p build
+gcc -D_POSIX_C_SOURCE=200809L -Wall -Wextra -O2 -std=c11   -o build/code_sequentiel implementations/code_sequentiel.c
+implementations/code_sequentiel.c: In function ‘read_pgm’:
+implementations/code_sequentiel.c:100:5: warning: ignoring return value of ‘fscanf’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  100 |     fscanf(f, "%d", &img.maxval);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+implementations/code_sequentiel.c:106:13: warning: ignoring return value of ‘fscanf’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  106 |             fscanf(f, "%" SCNu16, &img.data[i][j]);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mkdir -p build
+gcc -D_POSIX_C_SOURCE=200809L -Wall -Wextra -O2 -std=c11 -mavx  -o build/code_avx_int implementations/code_avx_int.c
+implementations/code_avx_int.c: In function ‘read_pgm’:
+implementations/code_avx_int.c:100:5: warning: ignoring return value of ‘fscanf’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  100 |     fscanf(f, "%d", &img.maxval);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+implementations/code_avx_int.c:106:13: warning: ignoring return value of ‘fscanf’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  106 |             fscanf(f, "%d", &img.data[i][j]);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mkdir -p build
+gcc -D_POSIX_C_SOURCE=200809L -Wall -Wextra -O2 -std=c11 -mavx  -o build/code_avx_short implementations/code_avx_short.c
+implementations/code_avx_short.c: In function ‘read_pgm’:
+implementations/code_avx_short.c:101:5: warning: ignoring return value of ‘fscanf’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  101 |     fscanf(f, "%d", &img.maxval);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+implementations/code_avx_short.c:107:13: warning: ignoring return value of ‘fscanf’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+  107 |             fscanf(f, "%" SCNu16, &img.data[i][j]);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+mkdir -p build
+gcc -D_POSIX_C_SOURCE=200809L -Wall -Wextra -O2 -std=c11 -mavx  -o build/code_avx_char implementations/code_avx_char.c
+mkdir -p build
+gcc -D_POSIX_C_SOURCE=200809L -Wall -Wextra -O2 -std=c11  -fopenmp -o build/code_openmp implementations/code_openmp.c
+implementations/code_openmp.c: In function ‘read_pgm’:
+implementations/code_openmp.c:86:5: warning: ignoring return value of ‘fscanf’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+   86 |     fscanf(f, "%d", &img.maxval);
+      |     ^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+implementations/code_openmp.c:92:13: warning: ignoring return value of ‘fscanf’ declared with attribute ‘warn_unused_result’ [-Wunused-result]
+   92 |             fscanf(f, "%" SCNu16, &img.data[i][j]);
+      |             ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+image1.pgm Séquentiel
+image1.pgm AVX short
+image1.pgm AVX int
+image1.pgm AVX char
+image1.pgm OpenMP ×1
+image1.pgm OpenMP ×2
+image1.pgm OpenMP ×4
+image1.pgm OpenMP ×8
+image1.pgm OpenMP ×16
+image1.pgm OpenMP ×32
+MontagneFoncee.pgm Séquentiel
+MontagneFoncee.pgm AVX short
+MontagneFoncee.pgm AVX int
+MontagneFoncee.pgm AVX char
+MontagneFoncee.pgm OpenMP ×1
+MontagneFoncee.pgm OpenMP ×2
+MontagneFoncee.pgm OpenMP ×4
+MontagneFoncee.pgm OpenMP ×8
+MontagneFoncee.pgm OpenMP ×16
+MontagneFoncee.pgm OpenMP ×32
+Ordi-1970.pgm Séquentiel
+Ordi-1970.pgm AVX short
+Ordi-1970.pgm AVX int
+Ordi-1970.pgm AVX char
+Ordi-1970.pgm OpenMP ×1
+Ordi-1970.pgm OpenMP ×2
+Ordi-1970.pgm OpenMP ×4
+Ordi-1970.pgm OpenMP ×8
+Ordi-1970.pgm OpenMP ×16
+Ordi-1970.pgm OpenMP ×32
+stavrovouni.pgm Séquentiel
+stavrovouni.pgm AVX short
+stavrovouni.pgm AVX int
+stavrovouni.pgm AVX char
+stavrovouni.pgm OpenMP ×1
+stavrovouni.pgm OpenMP ×2
+stavrovouni.pgm OpenMP ×4
+stavrovouni.pgm OpenMP ×8
+stavrovouni.pgm OpenMP ×16
+stavrovouni.pgm OpenMP ×32
+Résultats dans results/barn-e-02/benchmark_x86
