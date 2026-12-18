@@ -1,1 +1,17 @@
-\section{Conclusion}
+\section{Combiner les traitements}
+\subsection{Peut-on combiner OpenMP, AVX et CUDA ?}
+\textbf{Oui, à condition de respecter la dépendance entre les deux passes.} Les lignes peuvent être réparties dès la première passe. Chaque thread calcule son minimum et son maximum, puis une réduction donne les deux extrema de l'image. Une ligne déjà parcourue ne peut pas encore être étalée définitivement, car un pixel de la dernière ligne peut modifier le facteur appliqué à tous les autres.
+
+Après la réduction, chaque pixel de sortie dépend uniquement de son entrée et des deux extrema. Dans la version hybride mesurée, OpenMP distribue les lignes et AVX traite les pixels de chaque ligne. Les registres sont privés et les plages écrites par les threads sont disjointes. La combinaison devance les deux versions isolées sur \val{hybrideVictoires} des quatre images à l'effectif testé. Une exploration de plusieurs effectifs hybrides aiderait à repérer une éventuelle saturation mémoire.
+
+\subsection{Que pourrait faire le CPU pendant le kernel ?}
+Sur une série d'images indépendantes, le CPU pourrait préparer les extrema de l'image suivante pendant que le GPU transforme l'image courante. Deux jeux de tampons éviteraient de réécrire des données encore utilisées. Un événement signalerait le moment où chaque tampon peut être réutilisé. Il faudrait alors mesurer le débit de la série et la latence par image séparément.
+
+Pour une image isolée, porter aussi la réduction sur GPU et conserver les pixels sur la carte entre plusieurs opérations mérite un essai. Pour \emph{stavrovouni}, le kernel représente \val{partGPU}\,\% de la durée médiane totale. Si les autres coûts restent constants, même un kernel instantané laisserait environ \val{horsGPU} ms à payer.
+
+\section{Conclusion générale}
+Sur Barn-e-02, les meilleurs temps des quatre images reviennent, par taille croissante, à \val{petitegagnant}, \val{montagnegagnant}, \val{ordigagnant} et \val{grandegagnant}. Sur la plus grande image, AVX \texttt{char} prend \val{tempsChar} ms, contre \val{grandeBtemps} ms pour le meilleur effectif OpenMP. Les deux approches interviennent à des niveaux différents, les pixels d'une instruction et les lignes traitées par plusieurs cœurs.
+
+Le Mac atteint \val{grandeMtemps} ms à \val{grandeMthreads} threads sur cette même image. La comparaison porte sur deux systèmes complets, avec leurs compilateurs et leur mémoire. Pour choisir une implémentation sur une nouvelle machine, il faut mesurer le temps nécessaire pour produire l'image complète et contrôler le résultat pixel par pixel.
+
+Pour confirmer les faibles écarts, l'expérience suivante devrait alterner les variantes dans un ordre aléatoire, enregistrer l'affinité et comparer une première région OpenMP à une équipe réutilisée sur plusieurs images. Ces mesures distingueraient mieux le coût initial du débit en régime établi.

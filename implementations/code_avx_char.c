@@ -207,11 +207,19 @@ static inline __m128i etaler_huit_pixels(const uint8_t *pixels, __m256 minimum, 
 }
 
 void etalement_lineaire(ImagePGM in, ImagePGM out) {
+#ifdef _OPENMP
+    int bas_global = MAX_VALEUR, haut_global = 0;
+    #pragma omp parallel default(none) shared(in, out, bas_global, haut_global)
+    {
+#endif
     __m128i min_octets = _mm_set1_epi32(-1); // 0xFF dans chaque octet.
     __m128i max_octets = _mm_setzero_si128();
     int min = MAX_VALEUR, max = 0;
     const int fin_blocs = in.width - in.width % 16;
 
+#ifdef _OPENMP
+    #pragma omp for schedule(static) nowait
+#endif
     for (int i = 0; i < in.height; i++) {
         // Comparer directement 16 pixels non signés, sans conversion en flottants.
         for (int j = 0; j < fin_blocs; j += 16) {
@@ -234,14 +242,30 @@ void etalement_lineaire(ImagePGM in, ImagePGM out) {
         max = MAX(max, maxs[k]);
     }
 
+#ifdef _OPENMP
+    // Une fusion par thread. La seconde passe exige les extrema globaux.
+    #pragma omp critical(extrema)
+    {
+        bas_global = MIN(bas_global, min);
+        haut_global = MAX(haut_global, max);
+    }
+    #pragma omp barrier
+    min = bas_global;
+    max = haut_global;
+    if (max != min) {
+#else
     // Si l'image est uniforme (0 à 255), la sortie reste à zéro (calloc).
     if (max == min)
         return;
 
+#endif
     float facteur = (float)MAX_VALEUR / (float)(max - min);
     __m256 minimum = _mm256_set1_ps((float)min);
     __m256 facteurs = _mm256_set1_ps(facteur);
 
+#ifdef _OPENMP
+    #pragma omp for schedule(static) nowait
+#endif
     for (int i = 0; i < in.height; i++) {
         int j = 0;
         for (; j < fin_blocs; j += 16) {
@@ -263,6 +287,10 @@ void etalement_lineaire(ImagePGM in, ImagePGM out) {
         for (; j < in.width; j++)
             out.data[i][j] = (int)((in.data[i][j] - min) * facteur);
     }
+#ifdef _OPENMP
+    }
+    }
+#endif
 }
 
 /*==============================================================================*/

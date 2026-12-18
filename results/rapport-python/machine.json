@@ -1,0 +1,23 @@
+{
+  "iterations": 100,
+  "host": "Barn-e-02",
+  "label": "Barn-e-02 · 2 Xeon E5-2620 v4 · Ubuntu 22.04.5 · GCC 11.4",
+  "gpu": "GTX 1080 · CUDA 11.5",
+  "threads": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "dynamic": false,
+  "os": "Linux-6.8.0-138-generic-x86_64-with-glibc2.35",
+  "cpu": "Architecture :                           x86_64\nMode(s) opératoire(s) des processeurs :  32-bit, 64-bit\nAddress sizes:                           46 bits physical, 48 bits virtual\nBoutisme :                               Little Endian\nProcesseur(s) :                          32\nListe de processeur(s) en ligne :        0-31\nIdentifiant constructeur :               GenuineIntel\nNom de modèle :                          Intel(R) Xeon(R) CPU E5-2620 v4 @ 2.10GHz\nFamille de processeur :                  6\nModèle :                                 79\nThread(s) par cœur :                     2\nCœur(s) par socket :                     8\nSocket(s) :                              2\nRévision :                               1\nVitesse maximale du processeur en MHz :  3000,0000\nVitesse minimale du processeur en MHz :  1200,0000\nBogoMIPS :                               4190.06\nDrapaux :                                fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush dts acpi mmx fxsr sse sse2 ss ht tm pbe syscall nx pdpe1gb rdtscp lm constant_tsc arch_perfmon pebs bts rep_good nopl xtopology nonstop_tsc cpuid aperfmperf pni pclmulqdq dtes64 monitor ds_cpl vmx smx est tm2 ssse3 sdbg fma cx16 xtpr pdcm pcid dca sse4_1 sse4_2 x2apic movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand lahf_lm abm 3dnowprefetch cpuid_fault epb cat_l3 cdp_l3 pti intel_ppin ssbd ibrs ibpb stibp tpr_shadow flexpriority ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm cqm rdt_a rdseed adx smap intel_pt xsaveopt cqm_llc cqm_occup_llc cqm_mbm_total cqm_mbm_local dtherm ida arat pln pts vnmi md_clear flush_l1d ibpb_exit_to_user\nVirtualisation :                         VT-x\nCache L1d :                              512 KiB (16 instances)\nCache L1i :                              512 KiB (16 instances)\nCache L2 :                               4 MiB (16 instances)\nCache L3 :                               40 MiB (2 instances)\nNœud(s) NUMA :                           2\nNœud NUMA 0 de processeur(s) :           0-7,16-23\nNœud NUMA 1 de processeur(s) :           8-15,24-31\nVulnerability Gather data sampling:      Not affected\nVulnerability Indirect target selection: Not affected\nVulnerability Itlb multihit:             KVM: Mitigation: VMX disabled\nVulnerability L1tf:                      Mitigation; PTE Inversion; VMX conditional cache flushes, SMT vulnerable\nVulnerability Mds:                       Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Meltdown:                  Mitigation; PTI\nVulnerability Mmio stale data:           Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Reg file data sampling:    Not affected\nVulnerability Retbleed:                  Not affected\nVulnerability Spec rstack overflow:      Not affected\nVulnerability Spec store bypass:         Mitigation; Speculative Store Bypass disabled via prctl\nVulnerability Spectre v1:                Mitigation; usercopy/swapgs barriers and __user pointer sanitization\nVulnerability Spectre v2:                Mitigation; Retpolines; IBPB conditional; IBRS_FW; STIBP conditional; RSB filling; PBRSB-eIBRS Not affected; BHI Not affected\nVulnerability Srbds:                     Not affected\nVulnerability Tsa:                       Not affected\nVulnerability Tsx async abort:           Mitigation; Clear CPU buffers; SMT vulnerable\nVulnerability Vmscape:                   Mitigation; IBPB before exit to userspace",
+  "compiler": "gcc (Ubuntu 11.4.0-1ubuntu1~22.04.5) 11.4.0\nCopyright (C) 2021 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n",
+  "nvcc": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2021 NVIDIA Corporation\nBuilt on Thu_Nov_18_09:45:30_PST_2021\nCuda compilation tools, release 11.5, V11.5.119\nBuild cuda_11.5.r11.5/compiler.30672275_0",
+  "python": "3.10.12",
+  "date": "2026-12-18",
+  "flags": "-O2 -std=c11",
+  "device": 0
+}

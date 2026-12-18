@@ -1,30 +1,30 @@
 \section{Protocole expérimental}
-
-\subsection{Machines et environnement logiciel}
-
-La comparaison principale sera réalisée sur un même poste x86 de l'ENSSAT, dans la salle 101D. Les versions séquentielle, OpenMP et AVX seront exécutées sur ce poste pour comparer les approches à matériel constant. Le modèle du processeur, le nombre de cœurs, le système d'exploitation et les versions et options des compilateurs seront relevés lors des essais.
-
-Une série complémentaire sera consacrée à OpenMP sur un Mac sous macOS. Elle reprendra les mêmes images et les mêmes nombres de threads afin de comparer les temps de traitement entre les deux machines. L'écart mesuré tiendra compte de l'ensemble de la configuration, dont le processeur et l'environnement logiciel.
-
-\subsection{Images, paramètres et mesures}
-
-Les quatre images PGM fournies par le professeur se trouvent dans le dossier \texttt{img/}. Leurs dimensions couvrent plusieurs tailles, de 48\,841 pixels à un peu plus de 15 millions. Cette variation permet d'observer comment le temps de traitement et le gain du parallélisme évoluent avec la quantité de pixels à traiter.
-
-\begin{center}
-\begin{tabular}{lr}
+Toutes les mesures principales ont été effectuées sur \textbf{Barn-e-02} via Termius. Une série complémentaire sur Mac permet de comparer le comportement d'OpenMP. Les deux machines exécutent les mêmes sources séquentielle et OpenMP.
+\begin{center}\small
+\begin{tabular}{@{}lp{6.05cm}p{5.8cm}@{}}
 \toprule
-Image & Dimensions (pixels) \\
-\midrule
-\texttt{image1.pgm} & \(221 \times 221\) \\
-\texttt{MontagneFoncee.pgm} & \(640 \times 480\) \\
-\texttt{Ordi-1970.pgm} & \(1\,316 \times 1\,344\) \\
-\texttt{stavrovouni.pgm} & \(5\,177 \times 2\,912\) \\
-\bottomrule
+&\textbf{Barn-e-02}&\textbf{MacBook Pro}\\\midrule
+Processeur & 2 Xeon E5-2620 v4 à 2,10 GHz & Apple M4 Pro, ARM64\\
+Cœurs & 16 physiques, 32 logiques & 8 performance et 4 efficacité\\
+Mémoire & 31 Gio visibles & 24 Gio unifiés\\
+Système & Ubuntu 22.04.5, Linux 6.8.0-138 & macOS 26.6.2, Darwin 25.6.0\\
+Compilation & GCC 11.4.0, NVCC 11.5.119 & GCC 12.4.0 (Homebrew)\\
+Python & 3.10.12 & 3.11.9\\
+Threads & 1, 2, 4, 8, 16, 32 & 1, 2, 4, 8, 12\\
+GPU utilisé & GTX 1080, 8 Gio, pilote 535.309.01 & Aucun\\\bottomrule
 \end{tabular}
 \end{center}
+\subsection{Automatisation par les scripts Python}
+Le Makefile compile en C11 avec \texttt{-O2}, puis ajoute \texttt{-mavx} ou \texttt{-fopenmp} selon le fichier. CUDA utilise C++14 et \texttt{-O2}. Le Mac utilise \texttt{gcc-12} et le SDK Apple. La variante hybride cumule les options AVX et OpenMP sur Linux.
 
-Pour chaque image d'entrée, l'objectif est d'obtenir la même image de sortie avec toutes les versions. Les dimensions et les intensités seront comparées pixel par pixel à la sortie séquentielle. Tout écart éventuel sera relevé avant d'interpréter les temps.
+Sur Barn-e-02, \texttt{global\_benchmarking.py} a mesuré les versions CPU par lots puis \texttt{suite.py} a mesuré CUDA sur la carte 0. Sur le Mac, le mode \texttt{--mesurer} a piloté la série locale. Les commandes suivantes reproduisent ce protocole et relisent les données publiées, respectivement.
+{\footnotesize\begin{verbatim}
+python scripts/benchmark.py --mesurer -n 100 -o results/demo
+python scripts/benchmark.py --rapport -o compte_rendu/figures/comparatifs
+\end{verbatim}}
+Les quatre images sont copiées dans un dossier temporaire. Chaque couple image et variante est exécuté 100 fois dans des processus distincts. Pour OpenMP, \texttt{OMP\_NUM\_THREADS} fixe l'effectif demandé et \texttt{OMP\_DYNAMIC=FALSE} désactive l'ajustement dynamique. Chaque effectif dispose d'un CSV. Les résultats d'une relance sont datés et séparés des références.
 
-Sur le poste de la salle 101D, les variantes AVX \texttt{int}, \texttt{short} et \texttt{char} seront comparées entre elles, puis chacune à la version séquentielle et à OpenMP pour chaque nombre de threads testé. La version OpenMP sera aussi comparée directement au séquentiel pour chacun de ces réglages.
+\subsection{Plan expérimental et limites}
+Barn-e-02 fournit \(4\times(1+3+6+1+1)\times100=4\,800\) essais, dont 400 sur CUDA et 400 en AVX avec OpenMP. Le Mac ajoute \(4\times(1+5)\times100=2\,400\) essais. Le temps du kernel et le temps total CUDA proviennent du même lancement. Il y a donc 7\,200 essais pour 72 configurations.
 
-Le protocole prévoit 100 exécutions par image et par configuration. Pour OpenMP, chaque nombre de threads fera l'objet d'une série distincte. On mesurera le temps écoulé du traitement en millisecondes, hors lecture et écriture des fichiers PGM. Les résultats seront présentés par image, avec le temps moyen et l'accélération calculée en divisant le temps moyen du séquentiel par celui de la version testée.
+Les chronomètres internes excluent le lancement du processus et les fichiers PGM. L'ordre des lots est fixe et les threads ne sont pas attachés à des cœurs imposés. Une évolution de la charge ou de la fréquence peut donc affecter certaines variantes davantage que d'autres. Les 100 répétitions documentent cette variation sans éliminer ces biais.

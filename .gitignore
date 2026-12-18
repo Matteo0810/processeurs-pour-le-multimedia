@@ -2,3 +2,7 @@
 compte_rendu/build
 build/
 img/
+.venv/
+__pycache__/
+results/demo/
+results/campagne100/

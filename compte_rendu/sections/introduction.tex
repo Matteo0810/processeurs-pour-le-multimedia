@@ -1,7 +1,16 @@
-\section{Introduction}
+{\color{primary}\bfseries ENSSAT \quad / \quad 18 décembre 2026 \quad / \quad Travaux pratiques}
 
-Ce projet compare plusieurs façons d'accélérer un traitement d'amélioration du contraste sur des images en niveaux de gris au format PGM. L'algorithme repère les intensités minimale et maximale de l'image, puis étale les niveaux de gris pour exploiter la plage de sortie. Ce traitement se prête au parallélisme, car une fois les deux extrema connus, chaque pixel peut être recalculé indépendamment.
+{\Huge\bfseries Étalement de contraste\\[4pt] sur CPU et GPU\par}
+\section{Les quatre images de départ}
+Les quatre fichiers PGM de référence du dossier \texttt{img/} représentent des niveaux de gris sur 8 bits. Leurs intensités n'occupent qu'une fraction des 256 valeurs possibles. L'étalement rend les détails plus visibles en ramenant le minimum à 0 et le maximum à 255. À gauche, l'original est affiché sans correction automatique. À droite, la sortie du programme séquentiel sert de référence pour vérifier AVX, OpenMP et CUDA.
 
-L'objectif est de mesurer dans quelle mesure le parallélisme réduit le temps de traitement par rapport à une version séquentielle en C. Nous comparerons deux approches. OpenMP répartit les lignes de l'image entre plusieurs threads du processeur, tandis qu'AVX permet de traiter plusieurs pixels par instruction. On retrouve ces principes dans les réseaux de neurones, où les convolutions et les produits matriciels comportent de nombreuses opérations qui peuvent être effectuées simultanément.
+\newcommand{\paire}[4]{\begin{minipage}[c]{.32\linewidth}\textbf{#1}\\#2\\#3 pixels\\Gris de #4\end{minipage}\hfill
+\begin{minipage}[c]{.31\linewidth}\centering\includegraphics[height=3.12cm,width=\linewidth,keepaspectratio]{#1-in.png}\end{minipage}\hfill
+\begin{minipage}[c]{.31\linewidth}\centering\includegraphics[height=3.12cm,width=\linewidth,keepaspectratio]{#1-out.png}\end{minipage}\par}
+{\color{primary}\bfseries\makebox[.32\linewidth][l]{Image et dimensions}\hfill\makebox[.31\linewidth]{Original}\hfill\makebox[.31\linewidth]{Sortie séquentielle}}
+\paire{image1}{\(221\times221\)}{48\,841}{33 à 55}
+\paire{MontagneFoncee}{\(640\times480\)}{307\,200}{0 à 55}
+\paire{Ordi-1970}{\(1\,316\times1\,344\)}{1\,768\,704}{0 à 51}
+\paire{stavrovouni}{\(5\,177\times2\,912\)}{15\,075\,424}{103 à 133}
 
-Tous les essais de la comparaison principale seront réalisés sur une seule et même machine x86 compatible AVX, avec les mêmes images d'entrée. Nous testerons la version séquentielle, OpenMP avec différents nombres de threads, trois variantes AVX qui stockent les pixels sur 8, 16 ou 32 bits. Les mesures seront répétées et excluront la lecture et l'écriture des fichiers PGM. Un essai complémentaire, limité à OpenMP, sera réalisé sur un Mac sous macOS disposant d'un processeur plus puissant. Nous reprendrons les mêmes images et les mêmes nombres de threads pour observer l'écart entre les deux configurations.
+Les dimensions indiquent la largeur puis la hauteur. La plage de gris donne les extrema observés, où 0 désigne le noir et 255 le blanc. Le relief de \emph{stavrovouni} apparaît après avoir dilaté un intervalle de seulement 30 niveaux. Cette image contient près de 309 fois plus de pixels qu'\emph{image1}. Cet écart permet de repérer les images pour lesquelles les gains du parallélisme compensent son coût de mise en œuvre.

@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-18T11:12:02.549787+01:00",
+  "host": "Mac M4 Pro",
+  "os": "macOS 26.6.2",
+  "cpu": "Apple M4 Pro",
+  "compiler": "gcc-12 (Homebrew GCC 12.4.0) 12.4.0",
+  "python": "3.11.9",
+  "flags": "-O2 -std=c11",
+  "threads": [
+    1,
+    2,
+    4,
+    8,
+    12
+  ],
+  "iterations": 100,
+  "dynamic": false,
+  "cores": 12,
+  "ram_bytes": 25769803776,
+  "label": "MacBook Pro · Apple M4 Pro · macOS 26.6.2 · GCC 12.4.0"
+}

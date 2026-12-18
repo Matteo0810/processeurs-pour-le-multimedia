@@ -89,49 +89,55 @@
 % Document
 % -----------------------------------------------
 
+\newcommand{\val}[1]{\csname mesure#1\endcsname}
+\input{figures/comparatifs/valeurs.tex}
 \begin{document}
 
-% Title page
-\hypersetup{pageanchor=false}
-\begin{titlepage}
-    \centering
-
-    \vspace{2cm}
-
-    {\Huge\bfseries\color{dark}\documenttitle}
-
-    \vspace{0.5cm}
-
-    {\Large\textcolor{gray}{Compte rendu}}
-
-    \vspace{2cm}
-
-    \rule{0.7\textwidth}{0.5pt}
-
-    \vspace{1cm}
-
-    \begin{tabular}{rl}
-        \textbf{Auteur :} & \documentauthor \\
-        \textbf{Version :} & \documentversion \\
-        \textbf{Date :} & \documentdate \\
-    \end{tabular}
-
-\end{titlepage}
-\hypersetup{pageanchor=true}
-
-% Table of contents
-\tableofcontents
-\newpage
-
+\renewcommand{\familydefault}{\sfdefault}\sffamily
+\definecolor{primary}{HTML}{006F82}
+\graphicspath{{figures/}}
+\newcommand{\bilan}[1]{\par\medskip{\color{primary}\bfseries #1}\par}
+\newcommand{\comparefig}[1]{\par\includegraphics[width=\linewidth]{comparatifs/#1.pdf}\par}
+\newcommand{\page}[1]{\clearpage\section{#1}}
+\hypersetup{pdftitle={Étalement de contraste sur CPU et GPU},pdfauthor={Mattéo Gaillard}}
+\raggedbottom
 \input{sections/introduction}
-
-\newpage
-\input{sections/implementations}
-\newpage
-\input{sections/protocole}
-\newpage
+\clearpage\input{sections/implementations}
+\clearpage\input{sections/protocole}
 \input{sections/resultats}
-\input{sections/conclusion}
-\input{sections/references}
+\input{sections/hybride}
+\clearpage\input{sections/conclusion}
+\clearpage\appendix
+\section{Environnement et exécution}
+\includegraphics[width=\linewidth]{materiel.jpg}
 
+{\small Capture Termius sur Barn-e-02. Le système expose deux sockets de huit cœurs et deux cartes. Une seule GTX 1080 intervient dans les essais.}
+\input{sections/references}
+\page{Reproduire les graphiques et contrôler les données}
+\subsection*{Retrouver les valeurs publiées}
+Depuis la racine du projet, après installation des dépendances Python, la commande suivante relit les CSV archivés sur les deux machines. Cette opération ne nécessite ni carte NVIDIA ni compilateur C.
+{\footnotesize\begin{verbatim}
+python scripts/benchmark.py --rapport -o compte_rendu/figures/comparatifs
+make verifier
+make rapport
+\end{verbatim}}
+Le script regroupe les lignes par image et par implémentation. Il vérifie les effectifs par image, les identifiants des essais et la présence de durées positives finies. Il calcule ensuite les indicateurs, trace les sept figures en PNG et PDF et écrit les tableaux et valeurs numériques utilisés par LaTeX. La commande \texttt{make rapport} requiert aussi \texttt{latexmk} et une installation LaTeX avec le français.
+
+\subsection*{Relancer les mesures}
+{\footnotesize\begin{verbatim}
+python scripts/benchmark.py --mesurer -n 100 -o results/demo
+\end{verbatim}}
+Le script mesure uniquement la machine locale. La série de l'autre machine est reprise dans les données de référence. Pour comparer deux campagnes nouvelles, indiquer leurs répertoires avec \texttt{--barn} et \texttt{--mac} en mode \texttt{--rapport}. Les courbes ont alors les mêmes définitions, mais les durées dépendent des conditions de mesure.
+
+\subsection*{Contrôle de cohérence}
+Pour \emph{stavrovouni}, le tableau suivant donne les médianes de Barn-e-02 en ms. La dernière colonne sert de contrôle numérique pour la carte des gains.
+\begin{center}\small\begin{tabular}{@{}lrr@{}}\toprule
+Version & Temps médian & Gain sur le séquentiel\\\midrule
+Séquentiel & \val{grandeBseq} & 1,00\\
+OpenMP 16 & \val{seize} & \val{gainSeize}\\
+CUDA complet & \val{tempsGPU} & \val{gainGPU}\\\bottomrule
+\end{tabular}\end{center}
+Les fichiers de référence sont séparés des nouveaux essais. Le contrôle automatique recalcule les statistiques et les graphiques dans un répertoire temporaire, sans remplacer les fichiers qu'il doit vérifier. Les données d'une nouvelle exécution ne doivent jamais servir à compléter une série incomplète.
+\input{sections/metriques}
+\input{sections/incertitude}
 \end{document}

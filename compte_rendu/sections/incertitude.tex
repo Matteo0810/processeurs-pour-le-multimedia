@@ -1,0 +1,21 @@
+\page{Incertitude sur la médiane de \emph{stavrovouni}}
+Chaque ligne décrit 100 essais du même traitement, en millisecondes. Les quartiles délimitent la moitié centrale des temps observés. Les bornes de confiance concernent la position de la médiane de la population, sous les hypothèses indiquées ci-dessous. Le maximum est la plus grande observation de la série.
+
+\newcommand{\intervalle}[1]{\begin{center}\footnotesize\renewcommand{\arraystretch}{0.96}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Version & \(Q_1\) & Médiane & \(Q_3\) & Borne inf. & Borne sup. & Maximum\\\midrule
+\input{figures/comparatifs/incertitude-#1.tex}
+\end{tabular}\end{center}}
+\textbf{Barn-e-02, deux Xeon E5-2620 v4 et GTX 1080}
+\intervalle{barn}
+\textbf{MacBook Pro, Apple M4 Pro}
+\intervalle{mac}
+
+\subsection*{Pourquoi les rangs 40 et 61 ?}
+Sous l'hypothèse de durées indépendantes issues d'une même loi continue, le nombre d'essais inférieurs à la vraie médiane suit une loi binomiale de paramètres 100 et \(1/2\). L'intervalle symétrique par rangs \([t_{(40)},t_{(61)}]\) a une couverture théorique de
+\[
+ 1-2\sum_{j=0}^{39}{100\choose j}2^{-100}\simeq 96{,}48\,\%.
+\]
+C'est l'intervalle symétrique par rangs le plus étroit atteignant au moins 95\,\% de couverture. Les quartiles utilisent une interpolation linéaire entre les observations de rangs voisins. Aucun essai lent n'a été écarté.
+
+Des durées successives peuvent être corrélées et la résolution de l'horloge entraîne des ex æquo. La couverture théorique reste donc indicative. Comparer les intervalles ligne par ligne ne constitue pas un test de différence entre variantes, notamment après sélection du meilleur effectif parmi plusieurs.

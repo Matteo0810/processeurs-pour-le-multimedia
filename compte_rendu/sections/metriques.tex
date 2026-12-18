@@ -1,0 +1,26 @@
+\page{Calcul et interprétation des indicateurs}
+\subsection*{Que mesure une exécution ?}
+On fixe la machine, le programme, l'image et le nombre de threads. Pour chaque lancement \(i\), on relève la durée écoulée \(t_i\) en millisecondes. Le séquentiel, AVX et la combinaison hybride utilisent \texttt{CLOCK\_MONOTONIC}. OpenMP seul utilise \texttt{omp\_get\_wtime()} autour de la première région parallèle, sans échauffement. Le temps inclut les attentes et les éventuelles interruptions du processus. Les durées des threads ne sont pas additionnées. La lecture du PGM, l'allocation des images et l'écriture du résultat sont hors chronomètre.
+
+Pour CUDA, \texttt{steady\_clock} mesure la durée côté hôte et les événements CUDA mesurent l'intervalle autour du kernel. Un essai fournit donc deux valeurs liées. Les additionner compterait deux fois le travail du GPU. Les résultats décrivent le traitement en mémoire et ne prédisent pas directement la durée d'une commande lancée dans le terminal.
+
+\subsection*{Comment résumer les 100 observations ?}
+En ordonnant les temps du plus rapide au plus lent, on obtient \(t_{(1)}\leq\cdots\leq t_{(100)}\). Le fichier \texttt{statistiques.csv} donne, avant arrondi, la médiane \(T\), la moyenne \(\bar t\) et l'écart type d'échantillon \(s\), tous trois en ms.
+\[
+ T=\frac{t_{(50)}+t_{(51)}}{2}, \qquad
+ \bar t=\frac{1}{100}\sum_{i=1}^{100}t_i,\qquad
+ s=\sqrt{\frac{1}{99}\sum_{i=1}^{100}(t_i-\bar t)^2}.
+\]
+Une mesure très lente peut déplacer la moyenne et augmenter \(s\) sans changer les deux valeurs centrales. Le coefficient de variation \(100\,s/\bar t\) exprime cette dispersion en pourcentage de la durée moyenne. Il permet de comparer des échelles de temps différentes.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+\emph{stavrovouni} sur Barn-e-02 & \(T\) (ms) & \(\bar t\) (ms) & \(s\) (ms) & Variation relative\\\midrule
+\input{figures/comparatifs/dispersion.tex}
+\end{tabular}\end{center}
+L'écart type en ms répond à une question de délai absolu. Le coefficient de variation compare l'amplitude des fluctuations à la durée moyenne de chaque solution.
+
+\subsection*{Comment passer d'un gain à un temps économisé ?}
+Sur cette image, le gain à 16 threads vaut \val{grandeBseq} divisé par \val{seize}, soit \val{gainSeize}. La réduction de durée \(100(1-1/S_{16})\) atteint \val{economie}\,\%. L'efficacité \(S_{16}/16\) représente \val{efficacite}\,\% du gain idéal. Elle ne mesure pas l'occupation du CPU.
+
+Les rapports utilisent les valeurs avant arrondi. Les répétitions sur un fichier fixe ne constituent pas 100 images indépendantes. Les conclusions portent sur les fichiers et les systèmes étudiés.

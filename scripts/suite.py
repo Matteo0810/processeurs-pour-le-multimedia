@@ -16,8 +16,10 @@ parser.add_argument("machine", choices=["mac", "x86", "cuda"])
 parser.add_argument("iterations", type=int)
 parser.add_argument("output", type=Path)
 parser.add_argument("images", nargs="+")
-parser.add_argument("--threads", nargs="*", type=int)
+parser.add_argument("--threads", nargs="*", type=int, default=[])
+parser.add_argument('--replay', type=Path, help='CSV des mesures CUDA à retracer')
 args = parser.parse_args()
+args.output.mkdir(parents=True, exist_ok=True)
 
 avx = {f"AVX {kind}": (f"avx_{kind}", None) for kind in ("short", "int", "char")}
 programs = {"Séquentiel": ("sequentiel", None)}
@@ -49,23 +51,35 @@ def measure(image, program, threads):
     return values
 
 
-with TemporaryDirectory() as tmp, (args.output / "results.csv").open("w", newline="") as file:
-    writer = csv.writer(file)
-    writer.writerow(["image", "implementation", "iteration", "time_ms", "kernel_ms"])
+if args.replay:
+    if args.machine != 'cuda':
+        parser.error('--replay est prévu pour les relevés CUDA')
+    with args.replay.open() as f:
+        rows = list(csv.DictReader(f))
     for name in args.images:
-        image = Path(tmp) / name
-        shutil.copyfile(Path("img") / name, image)
-        for label, (program, threads) in programs.items():
-            print(name, label, flush=True)
-            samples = []
-            for i in range(args.iterations):
-                values = measure(image, program, threads)
-                samples.append(values)
-                writer.writerow([name, label, i + 1, *values, *([] if program == "cuda" else [""])])
-            times[label].append(median(row[0] for row in samples))
-            if program == "cuda":
-                times["Kernel seul"].append(median(row[1] for row in samples))
-            file.flush()
+        samples = [row for row in rows if row['image'] == name]
+        if len(samples) != args.iterations:
+            parser.error(f'Nombre de mesures incorrect pour {name}')
+        times['CUDA total'].append(median(float(row['time_ms']) for row in samples))
+        times['Kernel seul'].append(median(float(row['kernel_ms']) for row in samples))
+else:
+    with TemporaryDirectory() as tmp, (args.output / "results.csv").open("w", newline="") as file:
+        writer = csv.writer(file)
+        writer.writerow(["image", "implementation", "iteration", "time_ms", "kernel_ms"])
+        for name in args.images:
+            image = Path(tmp) / name
+            shutil.copyfile(Path("img") / name, image)
+            for label, (program, threads) in programs.items():
+                print(name, label, flush=True)
+                samples = []
+                for i in range(args.iterations):
+                    values = measure(image, program, threads)
+                    samples.append(values)
+                    writer.writerow([name, label, i + 1, *values, *([] if program == "cuda" else [""])])
+                times[label].append(median(row[0] for row in samples))
+                if program == "cuda":
+                    times["Kernel seul"].append(median(row[1] for row in samples))
+                file.flush()
 
 with (args.output / "summary.csv").open("w", newline="") as file:
     writer = csv.writer(file)

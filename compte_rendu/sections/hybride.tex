@@ -1,0 +1,15 @@
+\page{AVX et OpenMP sur les mêmes pixels}
+\comparefig{hybride}
+Sur Barn-e-02, la combinaison utilise les mêmes pixels de 8 bits et les mêmes opérations vectorielles que la version AVX \texttt{char}. L'effectif de 16 threads correspond aux 16 cœurs physiques disponibles. Les points indiquent les médianes de 100 durées en ms. Les traits donnent les intervalles par rangs de l'annexe D. L'axe horizontal est logarithmique.
+
+\subsection{Que gagne-t-on en combinant les deux techniques ?}
+Les trois premières colonnes numériques indiquent des temps en ms. Les deux dernières divisent le temps de chaque version isolée par celui de la combinaison \(H\). Au-dessus de 1, la combinaison est plus rapide.
+\begin{center}\small
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Image & AVX & OMP 16 & \(H\) & AVX / \(H\) & OMP 16 / \(H\)\\\midrule
+\input{figures/comparatifs/hybride.tex}
+\end{tabular}\end{center}
+Sur \emph{image1}, le rapport AVX sur hybride vaut \val{hybridePetite}. Sur \emph{stavrovouni}, il atteint \val{hybrideAvx}. La combinaison prend \val{hybrideTemps} ms sur cette dernière image, pour un gain de \val{hybrideOmp} face à OpenMP seul et de \val{hybrideSeq} face au séquentiel.
+
+\subsection{Dépendances et contrôle}
+Chaque thread calcule ses extrema sur ses propres lignes. Une section critique fusionne une paire d'extrema par thread. Une barrière garantit que tous utilisent le même facteur. La seconde passe écrit des lignes disjointes. La durée inclut la formation de l'équipe et ces synchronisations. Un contrôle séparé compare les dimensions, le maximum déclaré et tous les pixels des quatre sorties à la référence séquentielle. Ce test à 16 threads ne détermine pas l'effectif hybride optimal.

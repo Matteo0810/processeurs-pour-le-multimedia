@@ -1,291 +1,86 @@
-# Benchmark d'implémentations C — Traitement d'images PGM
+# Étalement de contraste sur CPU et GPU
 
-## Présentation
+[Rapport PDF](compte_rendu/main.pdf) · [Graphiques et statistiques](compte_rendu/figures/comparatifs/)
 
-Ce projet vise à développer et comparer différentes implémentations en C d'un algorithme d'amélioration du contraste sur des images au format PGM (*Portable Gray Map*).
+## Reproduire les résultats du rapport
 
-L'objectif est de mesurer les performances des différentes implémentations, en commençant par une version séquentielle, puis en étudiant les gains apportés par les futures versions parallèles.
-
-## Structure du projet
-
-```text
-projet/
-├── implementations/
-│   ├── code_sequentiel.c
-│   ├── code_openmp.c
-│   ├── code_avx_short.c
-│   ├── code_avx_char.c
-│   └── code_avx_int.c
-├── scripts/
-│   ├── benchmark.py
-│   └── global_benchmarking.py
-├── img/
-│   └── *.pgm
-├── results/
-├── build/
-├── Makefile
-├── requirements.txt
-└── README.md
-```
-
-| Dossier / fichier | Description |
-|---|---|
-| `implementations/` | Contient les différentes implémentations en C. |
-| `scripts/` | Contient les scripts Python de benchmark. |
-| `img/` | Contient les images PGM utilisées pour les tests. |
-| `results/` | Contient les résultats des benchmarks. |
-| `build/` | Contient les exécutables compilés. |
-| `Makefile` | Automatise la compilation et l'exécution. |
-| `requirements.txt` | Liste les dépendances Python. |
-
-## Prérequis
-
-- GCC
-- GNU Make
-- Python 3
-- Matplotlib
-
-Installation des dépendances Python :
-
-```bash
-pip install -r requirements.txt
-```
-
-## Compilation et exécution
-
-### Compiler une implémentation
-
-Par défaut, `make` compile `implementations/code_sequentiel.c`.
-
-```bash
-make
-```
-
-Pour compiler une autre implémentation :
-
-```bash
-make SRC=implementations/nom_implementation.c
-```
-
-Les exécutables sont générés dans le dossier `build/`.
-
-La version AVX traite huit pixels à la fois et nécessite un processeur x86
-avec AVX. Le Makefile ajoute automatiquement l'option `-mavx` pour cette version.
-La version `code_avx_short.c` stocke les pixels sur 16 bits et
-`code_avx_int.c` conserve la représentation en `int`.
-
-`code_avx_char.c` stocke chaque pixel sur un octet (`uint8_t`). Cette variante
-accepte les fichiers PGM ASCII (P2) dont le maximum déclaré est compris entre 1
-et 255. Elle écrit une image étalée sur une échelle de 0 à 255.
-
-```bash
-make SRC=implementations/code_avx_short.c
-make run SRC=implementations/code_avx_short.c IMAGE=img/image1.pgm
-python3 scripts/global_benchmarking.py img/image1.pgm -c code_sequentiel code_avx_int code_avx_short code_avx_char
-```
-
-### Version OpenMP
-
-Le Makefile ajoute `-fopenmp` pour cette version. Une même équipe répartit
-les lignes de l’image sur les deux passes. La première combine les extrema
-locaux avec `reduction`, puis la seconde applique l’étalement.
-Par défaut, l’équipe utilise un thread par processeur logique disponible,
-selon `omp_get_num_procs()`. On peut fixer une autre taille pour le benchmark
-avec `OMP_NUM_THREADS`.
-`omp_get_wtime()` mesure la durée écoulée du traitement, hors lecture et
-écriture du fichier PGM.
-
-```bash
-make run SRC=implementations/code_openmp.c IMAGE=img/image1.pgm
-```
-
-Sur macOS, voici la commande vérifiée avec GCC 12 et le SDK des outils
-en ligne de commande d’Apple.
-
-```bash
-sdk="$(xcrun --sdk macosx --show-sdk-path)"
-make run CC=gcc-12 \
-  CPPFLAGS="-D_POSIX_C_SOURCE=200809L -isysroot $sdk -isystem $sdk/usr/include" \
-  SRC=implementations/code_openmp.c IMAGE=img/image1.pgm
-```
-
-### Exécuter une implémentation
-
-```bash
-make run IMAGE=img/image.pgm
-```
-
-Pour exécuter une autre implémentation :
-
-```bash
-make run SRC=implementations/nom_implementation.c IMAGE=img/image.pgm
-```
-
-### Nettoyer le projet
-
-```bash
-make clean
-```
-
-Cette commande supprime les exécutables générés ainsi que les images de sortie correspondant au motif `*_new.pgm`.
-
-## Benchmarks
-
-### Lancer la suite avec `bench.sh`
-
-Depuis le dossier `projet`, préparez l’environnement Python une première fois.
+Depuis la racine contenant ce Makefile, sous macOS ou Linux avec Python 3.10+ et GNU Make, installer les dépendances puis vérifier les figures livrées **avant de les remplacer**.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python3 -m pip install -r requirements.txt
+python -m pip install -r requirements.txt
+make verifier
 ```
 
-Vérifiez que les quatre images originales sont dans `img/`.
-Sur la VM x86 avec AVX 256 bits, puis sur le GPU avec nvcc, et enfin sur Mac avec GCC 12, utilisez respectivement les commandes suivantes.
+Aucun GPU, compilateur C ou outil LaTeX n'est nécessaire pour cette vérification. La référence a été produite avec Python 3.11.9, Matplotlib 3.10.8, NumPy 2.4.0 et Pillow 11.3.0. Les polices et bibliothèques de rendu peuvent affecter les pixels d'une plateforme à l'autre.
+
+`make verifier` vérifie les empreintes des données, exécute le benchmark en relecture dans un répertoire temporaire, recalcule les statistiques avec la bibliothèque standard, contrôle les tableaux LaTeX et compare les sept PNG pixel par pixel. Les PDF vectoriels peuvent avoir des métadonnées différentes.
+
+Pour générer les sept graphiques directement avec le programme Python, lancer
 
 ```bash
-bash bench.sh x86 1 2 4
-bash bench.sh cuda
-bash bench.sh mac 1 2 4
+python scripts/benchmark.py --rapport -o results/demo/reproduction
 ```
 
-Chaque série effectue 30 mesures par image et configuration. Pour un seul passage,
-préfixez la commande par `ITERATIONS=1`. Les nombres indiquent les effectifs OpenMP.
-Gardez les mêmes effectifs sur les deux machines, dans la limite des processeurs disponibles.
+Pour reconstruire dans les chemins utilisés par le rapport, lancer `make figures`. Pour compiler également le document, lancer `make rapport` avec latexmk, pdfLaTeX, babel-french et Latin Modern installés. Les commandes `--rapport` et `--mesurer` de `benchmark.py` utilisent le même code dans `global_benchmarking.py`. Les valeurs des tableaux et exemples sont calculées par `report_tables.py`. Le texte d'interprétation concerne la campagne publiée.
 
-Dans `results/benchmark_x86`, `results/benchmark_cuda` ou `results/benchmark_mac`,
-chaque lancement remplace les mesures brutes (`results.csv`), les médianes (`summary.csv`)
-et le graphique (`comparaison.png`). Le graphique `avx.png` isole short, int et char sur x86.
-L’accélération CPU est le temps médian séquentiel local divisé par celui de la variante.
-Pour comparer CUDA au CPU, utilisez le temps total incluant la recherche des extrema sur CPU
-et les transferts aller-retour. Le kernel seul mesure uniquement l’étalement.
-
-Deux scripts permettent de mesurer les performances des implémentations.
-
-### 1. Benchmark individuel
-
-Le script `scripts/benchmark.py` mesure les performances d'une seule implémentation sur une ou plusieurs images.
-
-Par défaut, il utilise l'exécutable `build/code_sequentiel`.
-
-```bash
-python3 scripts/benchmark.py img/image1.pgm img/image2.pgm
-```
-
-Options disponibles :
-
-| Option | Description | Valeur par défaut |
+| Page | Fichier PNG et PDF | Indicateur pour les quatre images |
 |---|---|---|
-| `-n`, `--iterations` | Nombre d'exécutions par image | `30` |
-| `-e`, `--executable` | Exécutable à benchmarker | `./build/code_sequentiel` |
-| `-o`, `--output` | Dossier de sortie | `results` |
+| 5 | comparaison | Gain par rapport au séquentiel sur Barn-e-02 |
+| 6 | avx | Millions de pixels par seconde, séquentiel et AVX short, int, char |
+| 7 | openmp | Gain pour 1, 2, 4, 8, 16 et 32 threads |
+| 8 | cuda | Médianes du séquentiel, du total CUDA et du kernel |
+| 9 | mac | Temps séquentiel et OpenMP sur les deux machines |
+| 10 | dispersion | Durées individuelles et médianes de huit configurations par image |
+| 13 | hybride | AVX char seul, OpenMP 16 seul et combinaison des deux |
 
-Exemples :
-
-```bash
-# 30 exécutions par image
-python3 scripts/benchmark.py img/image1.pgm
-
-# 100 exécutions par image
-python3 scripts/benchmark.py -n 100 img/image1.pgm
-
-# Tester une autre implémentation
-python3 scripts/benchmark.py -e ./build/code_sequentiel img/image1.pgm
-
-# Choisir un dossier de sortie
-python3 scripts/benchmark.py -o results/code_sequentiel img/image1.pgm
-```
-
-### 2. Benchmark comparatif global
-
-Le script `scripts/global_benchmarking.py` permet de comparer plusieurs implémentations C sur un ensemble d'images.
-
-Il détecte automatiquement les fichiers `.c` présents dans `implementations/`, les compile individuellement et exécute chaque programme sur les images sélectionnées.
-
-Par défaut :
-- Toutes les implémentations sont testées.
-- Toutes les images `.pgm` du dossier `img/` sont utilisées.
-- Chaque combinaison implémentation/image est exécutée 30 fois.
+## Mesurer à nouveau sur la machine locale
 
 ```bash
-python3 scripts/global_benchmarking.py
+python scripts/benchmark.py --mesurer -n 100 -o results/demo
 ```
 
-Options disponibles :
+La valeur par défaut est de **100 répétitions par image et configuration**. Pour une démonstration rapide, privilégier `--rapport`. La mesure complète prend de l'ordre d'une heure sur Barn-e-02 et d'une vingtaine de minutes sur le Mac testé. Chaque processus relit puis réécrit le PGM ASCII. Ces opérations expliquent une grande partie de la durée réelle du benchmark et sont hors du chronométrage présenté. Une nouvelle campagne produit ses propres temps et ne garantit pas les mêmes chiffres. Elle crée un répertoire horodaté sous `results/demo/`, avec un dossier `barn/` ou `mac/` contenant les CSV et `machine.json`, puis `comparatifs/` pour les graphiques. Conserver les métadonnées avec les CSV. Ne pas lancer deux campagnes sur la même machine simultanément.
 
-| Option | Description | Valeur par défaut |
-|---|---|---|
-| `-c`, `--compare` | Implémentations à comparer (sans extension `.c`) | Toutes |
-| `-n`, `--iterations` | Nombre d'exécutions par image | `30` |
-| `-o`, `--output` | Dossier de sortie | `results/comparaison` |
+- **Linux x86-64** avec GCC, AVX 256 bits, OpenMP, NVCC et un GPU NVIDIA compatible disponible. Le script compile puis mesure le séquentiel, trois variantes AVX et six effectifs OpenMP, suivis du test CUDA sur le périphérique 0 et de la combinaison AVX char + OpenMP à 16 threads. La comparaison Mac utilise les CSV archivés.
+- **Mac** avec les outils de développement Apple et `gcc-12` dans le PATH. Le script utilise le SDK fourni par `xcrun`. Il mesure le séquentiel et OpenMP à 1, 2, 4, 8 et 12 threads. La comparaison Linux utilise les CSV archivés.
 
-Exemples :
+Pour un test court de la chaîne, choisir `--mesurer -n 2`. Les intervalles de confiance sont indisponibles pour moins de six observations. Pour comparer deux nouveaux relevés, remplacer les deux chemins ci-dessous par les dossiers contenant chacun leur fichier `machine.json`.
 
 ```bash
-# Comparer toutes les implémentations
-python3 scripts/global_benchmarking.py
-
-# Comparer uniquement deux implémentations
-python3 scripts/global_benchmarking.py -c code_sequentiel code_openmp
-
-# Comparer trois implémentations avec 100 itérations
-python3 scripts/global_benchmarking.py -c code_sequentiel code_openmp -n 100
-
-# Utiliser une image spécifique
-python3 scripts/global_benchmarking.py img/image1.pgm -c code_sequentiel code_openmp
-
-# Modifier le dossier de sortie
-python3 scripts/global_benchmarking.py -o results/test
+python scripts/benchmark.py --rapport --barn results/demo/DATE_LINUX/barn \
+  --mac results/demo/DATE_MAC/mac -o results/demo/comparaison
 ```
 
-Sur la machine x86 avec AVX, comparez les variantes sur une même image en
-fixant la taille de l’équipe OpenMP. Choisissez une valeur de `n` adaptée
-à la machine et conservez un dossier de résultats par valeur.
+## Plan de mesure et contrôle scientifique
+
+Les entrées sont `image1.pgm`, `MontagneFoncee.pgm`, `Ordi-1970.pgm` et `stavrovouni.pgm`. Les versions CPU sont lancées par `global_benchmarking.py` et CUDA par `suite.py`. Les exécutables écrivent des temps internes. Le décodage, l'écriture des PGM et le lancement des processus sont exclus.
+
+- **OpenMP** utilise un processus neuf par essai, sans échauffement. Les appels à `omp_get_wtime()` encadrent la première région parallèle, y compris la mise en place de l'équipe, les calculs, la réduction et les synchronisations. La création des threads n'est pas isolée. `OMP_DYNAMIC=FALSE` est fixé, sans affinité imposée par le script.
+- **CUDA** effectue un échauffement avant la mesure. Le total inclut extrema CPU, transferts, kernel et attente. Les événements GPU mesurent le kernel inclus dans ce total. Les deux valeurs sont relevées au cours du même essai. Pour relancer seulement CUDA depuis la racine sous Linux, utiliser les commandes ci-dessous.
 
 ```bash
-n=4
-OMP_DYNAMIC=FALSE OMP_NUM_THREADS="$n" \
-  python3 scripts/global_benchmarking.py img/stavrovouni.pgm -n 30 \
-  -c code_sequentiel code_avx_int code_avx_short code_avx_char code_openmp \
-  -o "results/avx_openmp_${n}_threads"
+make -B SRC=implementations/cuda/code_cuda.cu
+CUDA_VISIBLE_DEVICES=0 python scripts/suite.py cuda 100 results/demo/cuda \
+  image1.pgm MontagneFoncee.pgm Ordi-1970.pgm stavrovouni.pgm
 ```
 
-### Résultats générés
+Les archives de référence `results/rapport-python/` et `results/rapport-mac/` contiennent 4 800 et 2 400 essais. Les quatre séries de durées du kernel portent le total à 76 séries statistiques pour 72 configurations. Les fichiers `statistiques.csv` donnent les durées en ms, moyenne, médiane, écart type d'échantillon, quartiles, bornes de confiance de la médiane et coefficient de variation en pourcentage. Le gain est le rapport des médianes du séquentiel et de la variante pour la même image sur la même machine. Le kernel seul n'effectue pas les deux passes, donc cette colonne est vide pour lui.
 
-Le benchmark individuel génère :
-- Un graphique des temps d'exécution.
-- Un fichier CSV contenant les mesures.
-- Un fichier `system.txt` contenant les informations sur l'environnement de test.
+## Combinaison AVX et OpenMP
 
-Le benchmark comparatif global génère :
+La cible hybride partage le code source de la variante AVX char. Le Makefile lui applique \`-mavx -fopenmp\`. Une équipe répartit les lignes. Chaque thread calcule ses extrema privés, participe une fois à la fusion protégée, attend la barrière puis étale ses lignes. Le benchmark complet contrôle les quatre sorties face au séquentiel avant de mesurer les 400 essais hybrides. Le coût de formation de l'équipe est inclus. Pour relancer uniquement cette variante sous Linux après compilation, utiliser
 
-```text
-results/
-└── comparaison/
-    ├── benchmark_comparatif.png
-    ├── results.csv
-    ├── summary.csv
-    └── system.txt
-```
+\`\`\`bash
+make -B SRC=implementations/code_avx_openmp.c
+OMP_NUM_THREADS=16 OMP_DYNAMIC=FALSE python scripts/global_benchmarking.py \
+  img/image1.pgm img/MontagneFoncee.pgm img/Ordi-1970.pgm img/stavrovouni.pgm \
+  -n 100 -c code_avx_openmp -o results/demo/hybride16
+\`\`\`
 
-Le graphique comparatif affiche les mesures individuelles de chaque implémentation avec une couleur distincte.
-Sa légende, le terminal et `summary.csv` affichent la moyenne de toutes
-les mesures sélectionnées pour chaque implémentation.
+## Autres usages
 
-Le fichier CSV contient les colonnes suivantes :
-
-| Colonne | Description |
-|---|---|
-| `implementation` | Nom de l'implémentation testée |
-| `occurrence` | Numéro de l'exécution |
-| `image` | Image utilisée |
-| `time_ms` | Temps d'exécution en millisecondes |
-
-Le fichier `system.txt` conserve les informations matérielles et logicielles de la machine afin de faciliter la reproductibilité des expériences.
-
-## Mesure des performances
-
-Les versions mesurent la durée écoulée du calcul, hors lecture et écriture
-du PGM. OpenMP inclut le lancement et la synchronisation de l’équipe.
-Les scripts convertissent les secondes affichées en millisecondes.
+- `make images` régénère les vignettes et histogrammes avec le programme séquentiel. Les captures Termius sont fournies.
+- `make -B SRC=implementations/code_openmp.c` compile OpenMP sous Linux. Pour tester une seule image, lancer `OMP_NUM_THREADS=4 OMP_DYNAMIC=FALSE python scripts/benchmark.py img/image1.pgm -e build/code_openmp -n 100 -o results/demo/omp4`. Cette commande écrit aussi un PGM de sortie à côté de l'entrée.
+- Les options historiques `--replay` et `global_benchmarking.py -c` restent disponibles. Elles produisent les courbes par occurrence.

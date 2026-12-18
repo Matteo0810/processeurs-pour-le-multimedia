@@ -1,6 +1,134 @@
-\section{Résultats et analyse}
-\subsection{Comparaison des variantes AVX \texttt{int}, \texttt{short} et \texttt{char}}
-\subsection{Chaque variante AVX face au séquentiel}
-\subsection{OpenMP face au séquentiel selon le nombre de threads}
-\subsection{Chaque variante AVX face à OpenMP selon le nombre de threads}
-\subsection{Comparaison des performances OpenMP sur les deux machines}
+\page{Résultats sur Barn-e-02}
+\comparefig{comparaison}
+Le tableau donne les temps médians \(T\) en ms sur 100 essais. Chaque case affiche \(S=T_{\rm seq}/T\) pour la même image. Le cadre signale le minimum de temps. La couleur suit \(\log_2 S\) pour donner le même poids visuel à un doublement et à une division par deux.
+\begin{center}\small\renewcommand{\arraystretch}{1.00}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Version & image1 & MontagneFoncee & Ordi-1970 & stavrovouni\\\midrule
+\input{figures/comparatifs/medianes-barn.tex}
+\end{tabular}\end{center}
+\subsection{Quelle version minimise la durée ?}
+Pour \emph{image1}, la meilleure médiane revient à \val{petitegagnant} (\val{petitegain} fois plus rapide que le séquentiel). Sur \emph{MontagneFoncee} et \emph{Ordi-1970}, les meilleurs résultats sont respectivement \val{montagnegagnant} et \val{ordigagnant}. Sur \emph{stavrovouni}, \val{grandegagnant} atteint un gain de \val{grandegain}. Ces classements reposent sur les médianes avant arrondi.
+\page{AVX et représentation des pixels}
+\comparefig{avx}
+Pour une image de \(N\) pixels traitée en \(T\) ms (médiane), le débit est \(D=N/(1\,000\,T)\) en millions de pixels par seconde (Mpx/s). Chaque pixel est compté une seule fois, même si les deux passes le lisent. Une barre plus longue indique un débit supérieur.
+
+Pour \emph{Ordi-1970}, AVX \texttt{char} traite 1\,768\,704 pixels en \val{ordiChar} ms, soit \val{ordiDebit} Mpx/s. Cette grandeur mesure le travail utile par seconde. Elle ne suffit pas pour déterminer le trafic entre les caches et la mémoire.
+
+\subsection{Influence de la largeur de stockage}
+Sur \emph{image1}, les médianes sont de \val{charpetite}, \val{shortpetite} et \val{intpetite} microsecondes pour \texttt{char}, \texttt{short} et \texttt{int}. Les trois versions calculent huit résultats flottants par vecteur. Un stockage quatre fois plus compact ne multiplie donc pas automatiquement par quatre le nombre de pixels transformés à chaque instruction.
+
+\subsection{Débit sur la plus grande image}
+Un tableau de 15\,075\,424 pixels représente 15,1 Mo en \texttt{char}, 30,2 Mo en \texttt{short} et 60,3 Mo en \texttt{int}, hors pointeurs de lignes. Les deux lectures et l'écriture correspondent à des volumes logiques proches de 45,2, 90,5 et 180,9 Mo.
+
+Les débits mesurés sont respectivement de \val{chardebit}, \val{shortdebit} et \val{intdebit} Mpx/s. Le rapport \(T_{\rm int}/T_{\rm char}\) vaut \val{rapportAVX}. Le format modifie à la fois le volume manipulé, les conversions et le calcul des extrema. Des compteurs matériels seraient nécessaires pour quantifier la contribution des défauts de cache.
+
+\page{OpenMP et nombre de threads}
+\comparefig{openmp}
+Chaque pas double le nombre de threads \(p\). Le gain \(S_p=T_{\rm seq}/T_p\) compare les médianes. Sous 1, OpenMP est plus lent. Chaque essai démarre un nouveau processus hors chronomètre. Le temps inclut la formation de l'équipe, les deux passes et les synchronisations, sans isoler le coût de création des threads.
+\subsection{Le coût d'une équipe dépend du travail à partager}
+À 16 threads, chaque membre de l'équipe ne reçoit que 13 ou 14 lignes sur \emph{image1}. Même le meilleur effectif OpenMP testé (\val{petiteBthreads} thread) donne un gain de \val{petiteBgain}. Sur \emph{MontagneFoncee}, ce maximum atteint \val{montagneBgain} avec \val{montagneBthreads} threads. Les coûts fixes pèsent davantage quand chaque thread reçoit peu de pixels.
+
+Sur \emph{Ordi-1970}, le maximum atteint \val{ordiBgain} à \val{ordiBthreads} threads. Sur \emph{stavrovouni}, 16 threads traitent chacun 182 lignes de 5\,177 pixels. Le gain à cet effectif vaut \val{gainSeize} et l'efficacité \(S_{16}/16\) atteint \val{efficacite}\,\% du gain linéaire idéal.
+
+\subsection{Que change le passage à 32 threads ?}
+Pour la plus grande image, la médiane passe de \val{seize} à \val{trenteDeux} ms. Les 32 processeurs logiques partagent les ressources de 16 cœurs physiques. La barrière de réduction impose aussi d'attendre le dernier thread. L'affinité, la charge des autres utilisateurs et les accès mémoire n'étant pas isolés, on ne peut pas attribuer l'écart au seul partage des cœurs.
+
+\bilan{Meilleur effectif OpenMP seul observé sur \emph{stavrovouni} : \val{grandeBthreads} threads, soit \val{grandeBtemps} ms.}
+
+\page{CUDA et synchronisation}
+\comparefig{cuda}
+L'axe horizontal est logarithmique. Un déplacement d'une graduation principale vers la droite multiplie le temps par dix. Le point le plus à gauche est le plus rapide. Seuls le séquentiel et le total CUDA couvrent les deux passes.
+
+\subsection{Deux chronométrages pour deux questions}
+Le temps entre les événements CUDA mesure uniquement l'étalement sur le GPU. Le chronomètre hôte couvre aussi les extrema calculés sur CPU, les deux copies et l'attente de fin. Les allocations et une exécution d'échauffement précèdent la mesure. Chaque processus CUDA effectue cet échauffement, ce qui limite la comparaison avec un premier appel à froid.
+
+\begin{center}\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Image & Kernel (\(\mu\)s) & Total (ms) & Part du kernel\\\midrule
+\input{figures/comparatifs/part-cuda.tex}
+\end{tabular}\end{center}
+La part du kernel vaut \(100\,T_{\rm kernel}/T_{\rm total}\) après conversion en ms. Pour \emph{stavrovouni}, le rapport des médianes est de \val{kernel} ms sur \val{tempsGPU} ms, soit \val{partGPU}\,\%. Ce résultat diffère en général de la médiane des 100 rapports individuels.
+
+Le traitement complet atteint un gain de \val{gainGPU} face au séquentiel. Les \val{horsGPU} ms obtenues par différence de médianes estiment le coût hors kernel. Elles ne mesurent directement ni les copies seules ni la recherche des extrema.
+
+\bilan{Une optimisation du kernel seul ne peut économiser que sa propre durée.}
+Avant de modifier le nombre de threads par bloc, il serait utile de chronométrer séparément les extrema et chaque transfert.
+
+\page{OpenMP sur le MacBook Pro}
+\comparefig{mac}
+Chaque panneau donne les médianes en ms sur une échelle verticale logarithmique. Le point le plus bas est le plus rapide. Le tableau indique en gras le minimum du Mac. Les deux machines partagent quatre effectifs (1, 2, 4 et 8 threads).
+\begin{center}\small
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+Mac M4 Pro & Séq. & 1 & 2 & 4 & 8 & 12\\\midrule
+\input{figures/comparatifs/medianes-mac.tex}
+\end{tabular}\end{center}
+\subsection{Une comparaison à effectif égal}
+À huit threads sur \emph{stavrovouni}, les médianes atteignent \val{macHuit} ms sur le Mac et \val{barnHuit} ms sur Barn-e-02. Le rapport \(T_{\rm Barn,8}/T_{\rm Mac,8}\) vaut \val{ratioMac}. Avec leur propre séquentiel pour référence, les gains sont de \val{macGain} sur le Mac et \val{barnGain} sur Barn-e-02. Ces deux calculs distinguent la rapidité absolue du système et sa capacité à tirer parti de plusieurs threads.
+
+\subsection{Choix de l'effectif}
+Sur le Mac, le meilleur effectif OpenMP est de \val{montagneMthreads} threads pour \emph{MontagneFoncee} et de \val{grandeMthreads} pour \emph{stavrovouni}. Sur cette dernière image, douze threads donnent \val{macDouze} ms. Avec huit cœurs de performance et quatre d'efficacité, une répartition égale des lignes peut laisser des cœurs en attente. Le placement réel reste inconnu. La mémoire et les compilateurs diffèrent aussi entre les deux machines.
+
+\page{Dispersion des temps sur Barn-e-02}
+\comparefig{dispersion}
+Chaque point représente une exécution. Le trait horizontal indique la médiane des 100 mesures. Les trois groupes repérés en threads correspondent à OpenMP. La colonne CUDA couvre tout le traitement. Les échelles verticales diffèrent entre images pour rendre les variations visibles.
+
+L'axe vertical logarithmique mesure la durée en ms. Le décalage horizontal sépare les points d'une même configuration. Les quartiles \(Q_1\) et \(Q_3\) sont les 25\textsuperscript{e} et 75\textsuperscript{e} centiles. Leur différence mesure la dispersion de la moitié centrale. Cet intervalle ne quantifie pas l'incertitude sur la médiane.
+
+\subsection{Que représentent les écarts entre points ?}
+Les points éloignés de la médiane sont conservés. Une interruption du processus, une variation de fréquence ou une autre activité sur la machine peuvent allonger un essai. Les temps seuls ne permettent pas de départager ces hypothèses. Les échelles logarithmiques rendent visibles les écarts relatifs à la fois sur les petites et les grandes images.
+
+\subsection{Un exemple sur la plus grande image}
+Le maximum CUDA atteint \val{maxGPU} ms pour une médiane de \val{tempsGPU} ms. La moyenne de \val{moyGPU} ms intègre le poids des essais lents. Si le temps de réponse est critique, il faut aussi considérer la queue de la distribution. Le maximum de 100 essais ne constitue pas une garantie pour les exécutions futures.
+
+\bilan{L'annexe D donne, pour chaque variante sur cette image, les quartiles et un intervalle de confiance de la médiane.}
+
+\page{Temps moyens par image et par machine}
+Chaque cellule donne \(\bar t=(t_1+\cdots+t_{100})/100\) en ms pour une seule image et une seule version. Les 100 essais ont le même poids. Le kernel est inclus dans le total CUDA.
+
+\newcommand{\moyennes}[1]{\begin{center}\small\renewcommand{\arraystretch}{1.00}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Version & image1 & MontagneFoncee & Ordi-1970 & stavrovouni\\\midrule
+\input{figures/comparatifs/moyennes-#1.tex}
+\end{tabular}\end{center}}
+\subsection{Barn-e-02}
+{\small 2 Xeon E5-2620 v4 à 2,10 GHz, Ubuntu 22.04.5, GCC 11.4, \texttt{-O2}. GTX 1080, CUDA 11.5 et 256 threads par bloc. OMP indique le nombre de threads OpenMP.}
+\moyennes{barn}
+
+\subsection{MacBook Pro}
+{\small Apple M4 Pro, 12 cœurs, macOS 26.6.2, GCC 12.4, \texttt{-O2 -fopenmp} pour les versions parallèles.}
+\moyennes{mac}
+
+\subsection{Moyenne ou médiane pour choisir une variante ?}
+Sur \emph{stavrovouni}, OpenMP à 16 threads sur Barn-e-02 donne \val{moySeize} ms en moyenne et \val{seize} ms en médiane. À huit threads sur le Mac, les valeurs sont de \val{moyMac} et \val{macHuit} ms. La moyenne décrit le temps cumulé divisé par le nombre d'essais. La médiane donne la durée centrale, moins sensible aux ralentissements ponctuels.
+
+\page{CUDA : quand le CPU reprend-il la main ?}
+\textbf{Le thread CPU peut poursuivre dès la soumission du kernel.} Il ne doit pas attendre que le GPU ait traité tous les pixels pour exécuter les instructions suivantes. Dans notre programme, il rencontre presque immédiatement une attente explicite.
+
+\subsection{Ordre des opérations dans le programme}
+Sur Barn-e-02, le Xeon calcule les extrema, puis copie l'image vers la GTX 1080. Les lignes suivantes reprennent les appels de \texttt{code\_cuda.cu} en simplifiant les contrôles d'erreur. Le kernel utilise des blocs de 256 threads.
+
+{\small\begin{verbatim}
+cudaEventRecord(debut);
+etalement_gpu<<<blocs, THREADS_PAR_BLOC>>>(
+    device, pixels.size(), minimum, facteur);
+cudaGetLastError();
+cudaEventRecord(fin);
+cudaEventSynchronize(fin);
+cudaEventElapsedTime(&temps_ms, debut, fin);
+cudaMemcpy(resultat.data(), device, octets, cudaMemcpyDeviceToHost);
+\end{verbatim}}
+
+\begin{tabular}{@{}p{.18\linewidth}p{.37\linewidth}p{.38\linewidth}@{}}
+\toprule
+Étape & \textbf{Thread CPU} & \textbf{Flux GPU}\\\midrule
+Lancement & Soumet le kernel, vérifie le lancement et enregistre la fin. & Exécute le kernel après l'événement de début.\\[5pt]
+Attente & Attend l'événement de fin s'il n'est pas déjà atteint. & Termine les blocs et atteint l'événement de fin.\\[5pt]
+Retour & Lit la durée puis lance la copie de retour. & Fournit les pixels traités au CPU.\\
+\bottomrule
+\end{tabular}
+
+\subsection{Quel appel de synchronisation utiliser ?}
+\texttt{cudaEventSynchronize(fin)} attend que le GPU atteigne le point marqué par \texttt{fin}. Cet événement est placé juste après le kernel dans le même flux. L'attente garantit donc que le kernel est terminé. La copie de retour se trouve après cette attente, en dehors du temps mesuré par les événements.
+
+\texttt{cudaDeviceSynchronize()} attend tous les travaux précédemment soumis dans le contexte CUDA courant, y compris dans les autres flux~\cite{cuda}. Avec plusieurs flux, cette attente plus large pourrait retarder inutilement le CPU. Ici, attendre l'événement suffit. Le tableau de sortie côté CPU est exploitable après le retour de la copie synchrone vers la mémoire hôte.

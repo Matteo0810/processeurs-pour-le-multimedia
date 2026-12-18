@@ -27,7 +27,7 @@ case "$machine" in
     *) usage ;;
 esac
 
-iterations=${ITERATIONS:-30}
+iterations=${ITERATIONS:-100}
 [[ "$iterations" =~ ^[1-9][0-9]*$ ]] || usage
 for threads in "$@"; do
     [[ "$threads" =~ ^[1-9][0-9]*$ ]] || usage

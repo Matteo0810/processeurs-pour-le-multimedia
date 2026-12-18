@@ -20,3 +20,18 @@ Une même équipe de threads effectue les deux passes. Les lignes sont répartie
 Les variantes AVX \texttt{int}, \texttt{short} et \texttt{char} stockent les pixels sur 32, 16 et 8 bits, respectivement. Toutes trois appliquent l'étalement à huit pixels par opération vectorielle, dans des registres AVX de 256 bits contenant huit flottants~\cite{intel-intrinsics}. Les pixels restants en fin de ligne sont traités individuellement lorsque leur nombre est inférieur à huit.
 
 La recherche des extrema dépend du format de stockage. La variante 32 bits convertit les entiers en flottants et les compare par groupes de huit. Les variantes 16 et 8 bits utilisent des comparaisons entières par groupes de huit et seize, respectivement. Les extrema conservés dans chaque position des vecteurs sont ensuite combinés avec ceux trouvés en fin de ligne. Le stockage compact réduit le volume de données à lire et à écrire, avec des conversions supplémentaires pour l'étalement et le rangement des résultats.
+
+\subsection{Version hybride CPU et CUDA}
+Le CPU cherche les extrema avec \texttt{std::minmax\_element}, puis calcule le facteur. Les pixels sont copiés vers le GPU. Chaque thread CUDA traite un pixel, avec 256 threads par bloc et un test de borne pour le dernier bloc. Le résultat revient en mémoire hôte avant l'écriture du PGM. Cette organisation conserve une première passe séquentielle sur CPU.
+
+\page{Contrôle des images produites}
+\includegraphics[width=\linewidth]{histogrammes.pdf}\par
+En abscisse, chaque classe regroupe huit niveaux de gris consécutifs (0 à 7, puis 8 à 15, etc.). En ordonnée, \(100\,n_k/N\) donne le pourcentage des \(N\) pixels dans la classe \(k\). Chaque série totalise 100\,\%. L'original de \emph{stavrovouni} est concentré autour du gris moyen, celui de \emph{MontagneFoncee} dans les tons sombres. Après traitement, les quatre images atteignent 0 et 255. L'étalement écarte les niveaux existants sans recréer des nuances perdues à la prise de vue. Les intervalles vides sont donc attendus, notamment pour \emph{image1}.
+
+\bilan{Vérification des résultats}
+Sur Barn-e-02, les trois variantes AVX, OpenMP à 16 threads et CUDA ont été confrontés à la référence sur les quatre images. La comparaison des valeurs numériques ignore la mise en forme du PGM. Pour les 20 comparaisons, l'écart maximal \( \max_i |y_i-y_i^{\rm seq}| \) vaut zéro niveau de gris, où \(i\) parcourt tous les pixels. Le contrôle est effectué séparément des mesures de temps.
+
+\begin{center}
+\includegraphics[width=.65\linewidth,trim=0 220 650 0,clip]{controle.jpg}
+\end{center}
+{\small Capture Termius sur Barn-e-02. Aucun pixel différent sur les quatre images.}
